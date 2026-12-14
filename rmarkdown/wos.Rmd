@@ -1,0 +1,1058 @@
+# Web of Science Starter and Expanded APIs in Python
+
+by Nick Peinitz, Michael T. Moen, and Avery Fernandez
+
+The Web of Science (WOS) API enables researchers to programmatically access bibliographic data from Clarivate’s Web of Science databases, including citation data, abstracts, and detailed publication records.
+
+*This tutorial content is intended to help facilitate academic research. Please check your institution for their Text and Data Mining or related License Agreement with Clarivate.*
+
+Please see the following resources for more information on API usage:
+
+- Documentation
+    - <a href="https://api.clarivate.com/swagger-ui/?url=https%3A%2F%2Fdeveloper.clarivate.com%2Fapis%2Fwos-starter%2Fswagger%3FforUser%3D984a370b61be00d769c8d8c6ec49abba804d5a2e" target="_blank">Web of Science Starter API Documentation</a>
+    - <a href="https://api.clarivate.com/swagger-ui/?url=https%3A%2F%2Fdeveloper.clarivate.com%2Fapis%2Fwos%2Fswagger" target="_blank">Web of Science Expanded API Documentation</a>
+    - <a href="https://images.webofknowledge.com/WOKRS529AR7/help/WOS/hp_advanced_examples.html" target="_blank">Web of Science API Examples</a>
+    - <a href="https://clarivate.com/academia-government/release-notes/wos-apis/" target="_blank">Web of Science API Release Notes</a>
+- Terms
+    - <a href="https://clarivate.com/wp-content/uploads/dlm_uploads/2019/08/End-User-Terms.pdf" target="_blank">Web of Science Terms of Use</a>
+    - <a href="https://clarivate.com/wp-content/uploads/dlm_uploads/Product-Terms-v3.7.pdf" target="_blank">Clarivate Product / Service Terms</a>
+
+*Please check with your institution on Web of Science API access.*
+
+_**NOTE:**_ The Web of Science API limits requests according to the subscribed institutional plan. Users from the University of Alabama (UA) have access to the <a href="https://developer.clarivate.com/apis/wos-starter#plans" target="_blank">institutional plan for the WOS Starter API</a> and the <a href="https://developer.clarivate.com/apis/wos" target="_blank">basic plan for the WOS Expanded API</a>. UA users can sign up <a href="https://developer.clarivate.com/" target="_blank">here</a> (see the <a href="https://developer.clarivate.com/apis/wos#plans" target="_blank">Developer Portal</a> for more information).  
+> _**NOTE:**_ UA users are encouraged to access the WOS Starter API using the institutional plan, which has higher limits (5 requests/second and 5,000 requests/day) than the free plan (1 request/second and 50 requests/day).  
+
+> _**NOTE:**_ UA users can access the WOS Expanded API using the institution's basic plan, which limits the access of the whole institution (2 requests/second and 50,000 full records/year). Please contact UA Libraries if you anticipate a need greater than 1000 full record API requests.  
+
+**We thank Clarivate Support for their helpful suggestions with this API tutorial.**
+
+*These recipe examples were tested on August 5, 2026.*
+
+
+## Setup
+
+### Import Libraries
+
+The following external libraries need to be installed into your environment to run the code examples in this tutorial:
+- <a href="https://github.com/r-lib/httr2" target="_blank">httr2</a>
+- <a href="https://github.com/gaborcsardi/dotenv" target="_blank">dotenv</a>
+- <a href="https://github.com/r-lib/xml2" target="_blank">xml2</a>
+- <a href="https://github.com/tidyverse/dplyr" target="_blank">dplyr</a>
+- <a href="https://github.com/tidyverse/tibble" target="_blank">tibble</a>
+
+We import the libraries used in this tutorial below:
+
+```{r}
+library(httr2)
+library(dotenv)
+library(xml2)
+library(dplyr)
+library(tibble)
+```
+
+### Import API Key
+
+An API key is required to access the Web of Science API. You can sign up for one at the <a href="https://developer.clarivate.com/apis" target="_blank">Clarivate Developer Portal</a>.
+
+We keep our API key in a `.env` file and use the `dotenv` library to access it. If you would like to use this method, create a file named `.env` in the same directory as this notebook and add the following line to it:
+
+```text
+WOS_STARTER_API_KEY=PUT_YOUR_API_KEY_HERE
+WOS_EXPANDED_API_KEY=PUT_YOUR_API_KEY_HERE
+```
+
+```{r}
+load_dot_env()
+WOS_STARTER_KEY <- Sys.getenv("WOS_STARTER_API_KEY")
+WOS_EXPANDED_KEY <- Sys.getenv("WOS_EXPANDED_API_KEY")
+if (WOS_STARTER_KEY == "" || WOS_EXPANDED_KEY == "") {
+    message("API keys not found. Please set 'WOS_STARTER_API_KEY' and/or 'WOS_EXPANDED_API_KEY' in your .env file.")
+} else {
+  print("Environment and API key successfully loaded.")
+}
+```
+
+``` text
+[1] "Environment and API key successfully loaded."
+```
+
+
+## 1. Basic Search Queries with WOS Starter
+
+To begin, let's construct a basic query to retrieve data for articles about machine learning.
+
+The URL requires the following four parameters:
+
+1. `db` specifies what database to use. In this case, we are using the `WOS` (Web of Science) database.
+2. `q` specifies the query we are using. The following parameters are used to specify topics and document types:
+    - `TS` specifies the topic to search for. In this case, we are looking for articles with "Machine Learning" in the topic.
+    - `DT` spcifies the document type. In this case we are looking for articles.
+3. `limit` specifies the number of records to return. Here, we use the maximum value of 50.
+4. `page` specifies what page to return, allowing us to page beyond the first page of results if needed.
+
+You can practice generating queries here: <a href="https://www.webofscience.com/wos/woscc/advanced-search" target="_blank">Advanced Search Query Builder</a>
+
+You can also read about more advanced queries here: 
+* <a href="https://webofscience.help.clarivate.com/en-us/Content/search-advanced-egs.html" target="_blank">Advanced Search Examples</a>
+* <a href="https://webofscience.help.clarivate.com/en-us/Content/search-rules.htm" target="_blank">Search Rules</a>
+* <a href="https://webofscience.help.clarivate.com/en-us/Content/search-operators.html" target="_blank">Search Operators</a>
+* <a href="https://webofscience.help.clarivate.com/en-us/Content/home.htm" target="_blank">Web of Science Help Home</a>
+
+```{r}
+base_url <- "https://api.clarivate.com/apis/wos-starter/v1/documents"
+
+data <- tryCatch ({
+              response <- request(base_url) |>
+                            req_headers(
+                              "X-ApiKey" = WOS_STARTER_KEY
+                              ) |>
+                            req_url_query(
+                                db = "WOS",
+                                q = '(TS="Machine Learning") AND DT=Article',
+                                limit = 50,
+                                page = 1
+                            ) |>
+                            req_perform()
+  
+          resp_body_json(response)
+
+}, error = function(e) {
+  message("Error retrieving data: ", e$message)
+  NULL
+})
+```
+
+Now, let's extract the data:
+
+```{r}
+data$hits[[1]]
+```
+
+```text
+{'uid': 'WOS:A1959WX53200001',
+ 'title': 'SOME STUDIES IN MACHINE LEARNING USING THE GAME OF CHECKERS',
+ 'types': ['Article'],
+ 'sourceTypes': ['Article'],
+ 'source': {'sourceTitle': 'IBM JOURNAL OF RESEARCH AND DEVELOPMENT',
+  'publishYear': 1959,
+  'volume': '3',
+  'issue': '3',
+  'pages': {'range': '211-&', 'begin': '211', 'end': '&', 'count': 0}},
+ 'names': {'authors': [{'displayName': 'SAMUEL, AL',
+    'wosStandard': 'SAMUEL, AL',
+    'researcherId': 'DQE-0158-2022'}]},
+ 'links': {'record': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=FullRecord&DestApp=WOS_CPL',
+  'citingArticles': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=CitingArticles&DestApp=WOS_CPL',
+  'references': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=CitedReferences&DestApp=WOS',
+  'related': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=RelatedRecords&DestApp=WOS_CPL'},
+ 'citations': [{'db': 'WOS', 'count': 1976}],
+ 'identifiers': {'doi': '10.1147/rd.33.0210', 'issn': '0018-8646'},
+ 'keywords': {'authorKeywords': []}}
+```
+
+We are given a lot of data, but we can index out specific data:
+
+```{r}
+# Grab authors of the sixth record
+authors <- data$hits[[6]]$names$authors
+for (author in authors)
+{
+    print(author$displayName)
+}
+```
+
+```text
+REED, J
+TOOMBS, R
+BARRICELLI, NA
+```
+
+```{r}
+# Grab DOI of first record
+data$hits[[1]]$identifiers$doi
+```
+
+```text
+'10.1147/rd.33.0210'
+```
+
+We can also loop through the results to get data from different articles:
+
+```{r}
+articles <- data$hits
+for (article in articles[1:5])
+{
+    print(article$source$sourceTitle)
+}
+```
+
+```text
+IBM JOURNAL OF RESEARCH AND DEVELOPMENT
+INFORMATION AND CONTROL
+IEEE TRANSACTIONS ON INFORMATION THEORY
+INFORMATION AND CONTROL
+INFORMATION AND CONTROL
+```
+
+### Searching by DOI
+
+We can use the `DO` tag in our query in order to search for an article by its DOI. In the example below, we retrieve the first article returned by the query above using its DOI.
+
+```{r}
+doi_data <- NULL
+
+# Extract the DOI from the first result
+doi <- data$hits[[1]]$identifiers$doi
+
+doi_data <- tryCatch ({
+              response <- request(base_url) |>
+                            req_headers(
+                              "X-ApiKey" = WOS_STARTER_KEY
+                              ) |>
+                            req_url_query(
+                                db = "WOS",
+                                q = paste0("(DO=", doi, ")"),
+                                limit = 1,
+                                page = 1
+                            ) |>
+                            req_perform()
+  
+          resp_body_json(response)
+
+}, error = function(e) {
+  message("Error retrieving DOI ", doi, " data: ", e$message)
+  NULL
+})
+
+# Note that this data is the same as what's returned above
+doi_data$hits
+```
+
+```text
+[{'uid': 'WOS:A1959WX53200001',
+  'title': 'SOME STUDIES IN MACHINE LEARNING USING THE GAME OF CHECKERS',
+  'types': ['Article'],
+  'sourceTypes': ['Article'],
+  'source': {'sourceTitle': 'IBM JOURNAL OF RESEARCH AND DEVELOPMENT',
+   'publishYear': 1959,
+   'volume': '3',
+   'issue': '3',
+   'pages': {'range': '211-&', 'begin': '211', 'end': '&', 'count': 0}},
+  'names': {'authors': [{'displayName': 'SAMUEL, AL',
+     'wosStandard': 'SAMUEL, AL',
+     'researcherId': 'DQE-0158-2022'}]},
+  'links': {'record': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=FullRecord&DestApp=WOS_CPL',
+   'citingArticles': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=CitingArticles&DestApp=WOS_CPL',
+   'references': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=CitedReferences&DestApp=WOS',
+   'related': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=RelatedRecords&DestApp=WOS_CPL'},
+  'citations': [{'db': 'WOS', 'count': 1976}],
+  'identifiers': {'doi': '10.1147/rd.33.0210', 'issn': '0018-8646'},
+  'keywords': {'authorKeywords': []}}]
+```
+
+### Retrieving More Than 50 Results
+
+If we want to access results beyond the first 50 records, we must modify the `page` parameter on successive calls. The example below loops through the first 300 results.
+
+```{r}
+data <- tryCatch ({
+              response <- request(base_url) |>
+                            req_headers(
+                              "X-ApiKey" = WOS_STARTER_KEY
+                              ) |>
+                            req_url_query(
+                                db = "WOS",
+                                q = '(TS="Machine Learning") AND DT=Article',
+                                limit = 50,
+                                page = 1
+                            ) |>
+                            req_perform()
+  
+          resp_body_json(response)
+
+}, error = function(e) {
+  message("Error retrieving data: ", e$message)
+  NULL
+})
+
+# Print metadata
+data$metadata
+```
+
+```text
+{'total': 317468, 'page': 1, 'limit': 50}
+```
+
+From the metadata above, we can see that this query yields 310,228 results. In order to obtain results beyond the first 50, we must modify the `page` parameter. The example below shows how to retrieve the first 300 results using 6 API calls:
+
+```{r}
+titles <- c()
+
+for (i in 1:7)
+{
+    data <- tryCatch ({
+              response <- request(base_url) |>
+                            req_headers(
+                              "X-ApiKey" = WOS_STARTER_KEY
+                              ) |>
+                            req_url_query(
+                                db = "WOS",
+                                q = '(TS="Machine Learning") AND DT=Article',
+                                limit = 50,
+                                page = i
+                            ) |>
+                            req_perform()
+
+        Sys.sleep(1)
+        resp_body_json(response)
+
+    }, error = function(e) {
+        message("Error retrieving data for page ", i, ": ", e$message)
+        NULL
+        break
+    })
+
+    articles <- data$hits
+    for (article in articles)
+    {
+        titles <- c(titles, article$title)
+    }
+}
+
+# Print length of the results to confirm it worked
+length(titles)
+```
+
+```text
+300
+```
+
+```{r}
+# Print first 3 titles
+titles[1:3]
+```
+
+```text
+['SOME STUDIES IN MACHINE LEARNING USING THE GAME OF CHECKERS',
+ 'PROGRAMS FOR MACHINE LEARNING .1.',
+ 'PATTERN-RECOGNITION AND MACHINE LEARNING']
+```
+
+### Another Example with More Complex Options
+
+In this example, we will add more specifications like publication date and document type.
+
+The URL requires the following four parameters:
+
+1. `db` specifies what database to use. In this case, we are using the `WOS` (Web of Science) database.
+2. `q` specifies the query we are using. The following parameters are used in this case:
+    - `TS` specifies the topic to search for. In this case, we use `machine learn*` to look for topics that contain the word "machine" or words that start with "learn".
+    - `PY` specifies the publication year. In this case, we use `2009-2011`.
+    - `DT` spcifies the document type. In this case, we are looking for articles.
+3. `limit` specifies the number of records to return. Here, we use the maximum value of 50.
+4. `page` specifies what page to return, allowing us to page beyond the first page of results if needed.
+
+```{r}
+data <- tryCatch ({
+              response <- request(base_url) |>
+                            req_headers(
+                              "X-ApiKey" = WOS_STARTER_KEY
+                              ) |>
+                            req_url_query(
+                                db = "WOS",
+                                q = '(TS="Machine Learning") AND PY=2009-2011 AND DT=Article',
+                                limit = 50,
+                                page = 1
+                            ) |>
+                            req_perform()
+  
+          resp_body_json(response)
+
+}, error = function(e) {
+  message("Error retrieving data: ", e$message)
+  NULL
+})
+```
+
+```{r}
+data$hits[[1]]
+```
+
+```text
+{'uid': 'WOS:A1959WX53200001',
+ 'title': 'SOME STUDIES IN MACHINE LEARNING USING THE GAME OF CHECKERS',
+ 'types': ['Article'],
+ 'sourceTypes': ['Article'],
+ 'source': {'sourceTitle': 'IBM JOURNAL OF RESEARCH AND DEVELOPMENT',
+  'publishYear': 1959,
+  'volume': '3',
+  'issue': '3',
+  'pages': {'range': '211-&', 'begin': '211', 'end': '&', 'count': 0}},
+ 'names': {'authors': [{'displayName': 'SAMUEL, AL',
+    'wosStandard': 'SAMUEL, AL',
+    'researcherId': 'DQE-0158-2022'}]},
+ 'links': {'record': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=FullRecord&DestApp=WOS_CPL',
+  'citingArticles': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=CitingArticles&DestApp=WOS_CPL',
+  'references': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=CitedReferences&DestApp=WOS',
+  'related': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosstarterua&SrcAuth=WosAPI&KeyUT=WOS:A1959WX53200001&DestLinkType=RelatedRecords&DestApp=WOS_CPL'},
+ 'citations': [{'db': 'WOS', 'count': 1976}],
+ 'identifiers': {'doi': '10.1147/rd.33.0210', 'issn': '0018-8646'},
+ 'keywords': {'authorKeywords': []}}
+ ```
+
+
+## 2. Batch Processing with WOS Starter
+
+This example shows a method to search for as many 50 DOIs in a single query. We suppose that we have a file `dois.txt` that contains 945 DOIs, each listed on its own line. The DOIs in this file were obtained via the OpenAlex API (see our <a href="https://ua-libraries-research-data-services.github.io/UALIB_ScholarlyAPI_Cookbook/overview/openalex.html" target="_blank">OpenAlex recipes</a> for guidance on how to do this). Note that not all DOIs in this list are indexed in Web of Science.
+
+```{r}
+tryCatch({
+    dois_df <- read.delim(
+        "dois.txt",
+        header = FALSE,
+        sep = "\t"
+    )
+
+    dois <- split(dois_df, seq_len(nrow(dois_df)))
+    
+}, error = function(e) {
+    message("File not found. Please check the file path and try again.")
+    dois <- list()
+})
+
+length(dois)
+```
+
+```text
+1000
+```
+
+Since the maximum number of results we can retrieve in a single page is 50, we can retrieve the data for each DOI with 20 queries. Note that since not all of the DOIs are indexed in WOS, we will retrieve fewer than 945 results.
+
+```{r}
+rows <- list()
+# We need 19 requests to retrieve 945 results
+for (i in 0:19)
+{
+    query_dois <- dois[(i * 50 + 1):((i + 1) * 50)]
+    
+    query_dois <- unlist(query_dois)
+
+    query <- paste0("(DO=(", paste(query_dois, collapse = " OR "), "))")
+
+    data <- tryCatch ({
+              response <- request(base_url) |>
+                            req_headers(
+                              "X-ApiKey" = WOS_STARTER_KEY
+                              ) |>
+                            req_url_query(
+                                db = "WOS",
+                                limit = 50,
+                                page = 1,
+                                q = query
+                            ) |>
+                            req_perform()
+              
+        Sys.sleep(1)
+        resp_body_json(response)
+
+    }, error = function(e) {
+        message("Error retrieving data: ", e$message)
+        NULL
+    })
+
+    if (is.null(data))
+    {
+        break
+    }
+
+    for (article in data$hits)
+    {
+        rows[[length(rows) +1]] <- list(
+            doi <- article$identifiers$doi,
+            title <- article$title,
+            journal <- article$source$sourceTitle,
+            year <- article$source$publishYear
+        )
+    }
+}
+
+df <- bind_rows(
+  lapply(rows, function(x) {
+    tibble(
+      DOI = x[[1]],
+      Title = x[[2]],
+      Journal = x[[3]],
+      Year = x[[4]]
+    )
+  })
+)
+
+head(df)
+```
+
+
+## 3. Short Record View with WOS Expanded
+
+The Short Record view for the WOS Expanded API allows users to receive limited metadata without counting against an institution's usage quota for Full Record downloads. We recommend to first check whether the data you require is available. More information can be found in the <a href="https://clarivate.com/academia-government/release-notes/wos-apis/release-notes-may-23-2024/" target="_blank">WOS API release notes</a> and the <a href="https://api.clarivate.com/swagger-ui/?url=https://developer.clarivate.com/apis/wos/swagger" target="_blank">Swagger documentation</a>.
+
+This example uses the `citing` endpoint of the WOS Expanded API to retrieve data for a given DOI.
+
+The URL requires the following four parameters:
+
+1. `databaseId` specifies what database to use. In this case, we are using the `WOS` (Web of Science) database.
+2. `usrQuery` specifies the query we are using. The following parameters are used in this case:
+    - `DO` specifies what DOI to search for.
+3. `count` specifies the number of records to return.
+4. `firstRecord` specifies the first record to return.
+
+This example also includes the optional parameter `optionView`, which we set to `SR` to indicate that we would like to retrieve the Short Record view of this query. This parameter is set to `FR` by default, which returns the Full Record view.
+
+```{r}
+base_url <- "https://wos-api.clarivate.com/api/wos?citing"
+doi <- "10.1021/acsomega.8b01647"
+
+data <- tryCatch ({
+              response <- request(base_url) |>
+                            req_headers(
+                              "X-ApiKey" = WOS_EXPANDED_KEY
+                              ) |>
+                            req_url_query(
+                                databaseId = "WOS",
+                                usrQuery = paste0("(DO=(", doi, "))"),
+                                count = 1,
+                                firstRecord = 1,
+                                optionView = "SR"
+                            ) |>
+                            req_perform()
+  
+          resp_body_json(response)
+
+}, error = function(e) {
+  message("Error retrieving data: ", e$message)
+  NULL
+})
+```
+
+```{r}
+if (!is.null(data))
+{
+    # Extract data of the first article returned
+    sr_article_data <- data$Data$Records$records$REC[[1]]
+    str(sr_article_data, max.level = 2)
+} else {
+    sr_article_data <- NULL
+}
+```
+
+```text
+{'UID': 'WOS:000446186000103',
+ 'dynamic_data': {'citation_related': {...}, 'cluster_related': {...}},
+ 'links': {'citingArticles': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosexpandedua&SrcAuth=WosAPI&KeyUT=WOS:000446186000103&DestLinkType=CitingArticles&DestApp=WOS_CPL',
+           'record': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosexpandedua&SrcAuth=WosAPI&KeyUT=WOS:000446186000103&DestLinkType=FullRecord&DestApp=WOS_CPL',
+           'references': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosexpandedua&SrcAuth=WosAPI&KeyUT=WOS:000446186000103&DestLinkType=CitedReferences&DestApp=WOS',
+           'related': 'https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=wosexpandedua&SrcAuth=WosAPI&KeyUT=WOS:000446186000103&DestLinkType=RelatedRecords&DestApp=WOS_CPL'},
+ 'r_id_disclaimer': 'ResearcherID data provided by Clarivate Analytics',
+ 'static_data': {'fullrecord_metadata': {...}, 'summary': {...}}}
+```
+
+As we can see in the output above, the results are primarily split between `static_data` and `dynamic_data`.
+
+### Retrieving Static Metadata
+
+The basic structure of the static metadata is given below:
+
+```{r}
+if(!is.null(sr_article_data))
+{c
+    str(sr_article_data, max.level = 2)
+}
+```
+
+```text
+{'fullrecord_metadata': {'normalized_doctypes': {...}, 'refs': {...}},
+ 'summary': {'doctypes': {...},
+             'names': {...},
+             'pub_info': {...},
+             'titles': {...}}}
+```
+
+The `summary` contains basic data relating to the publication. We extract some of this data in the examples below.
+
+```{r}
+# Print source and article titles
+sr_article_data$static_data$summary$titles$title
+```
+
+```text
+[{'type': 'source', 'content': 'ACS OMEGA'},
+ {'type': 'item',
+  'content': 'How Precise Are Our Quantitative Structure-Activity Relationship Derived Predictions for New Query Chemicals?'}]
+```
+
+```{r}
+# Print authors
+names <- sr_article_data$static_data$summary$names$name
+for (name in names)
+{
+    print(paste0(name$role, " : ", name$display_name))
+}
+```
+
+```text
+author : Roy, Kunal
+author : Ambure, Pravin
+author : Kar, Supratik
+```
+
+```{r}
+# Print volume and page data
+sr_article_data$static_data$summary$pub_info
+```
+
+```text
+{'vol': 3, 'pubyear': 2018, 'pubtype': 'Journal', 'page': {'page_count': 15}}
+```
+
+### Retrieving Dynamic Data
+
+The entirety of the `dynamic_data` of the Short Record is printed below. The `dynamic_data` will be more thoroughly explored in later examples using the Full Record view.
+
+```{r}
+sr_article_data$dynamic_data
+```
+
+```text
+{'citation_related': {'tc_list': {'tc_mod_date': '2025-04-17',
+   'silo_tc': {'coll_id': 'WOS', 'local_count': 104}}},
+ 'cluster_related': {'identifiers': {'identifier': [{'type': 'issn',
+     'value': '2470-1343'},
+    {'type': 'doi', 'value': '10.1021/acsomega.8b01647'},
+    {'type': 'pmid', 'value': 'MEDLINE:31459245'}]}}}
+```
+
+
+## 4. Full Record View with WOS Expanded
+
+This example analyzes the Full Record view of the same article as the previous example. All parameters are the same as the previous example except for `optionView`, which is set to `FR` (the default value).
+
+```{r}
+doi <- "10.1021/acsomega.8b01647"
+
+data <- tryCatch ({
+              response <- request(base_url) |>
+                            req_headers(
+                              "X-ApiKey" = WOS_EXPANDED_KEY
+                              ) |>
+                            req_url_query(
+                                databaseId = "WOS",
+                                usrQuery = paste0("(DO=(", doi, "))"),
+                                count = 1,
+                                firstRecord = 1,
+                                optionView = "FR"
+                            ) |>
+                            req_perform()
+  
+          resp_body_json(response)
+
+}, error = function(e) {
+  message("Error retrieving data: ", e$message)
+  NULL
+})
+```
+
+```{r}
+if(!is.null(data))
+{
+    # Extract data of the first article returned
+    fr_article_data <- data$Data$Records$records$REC[[1]]
+    str(fr_article_data, max.level = 2)
+} else {
+    fr_article_data <- NULL
+}
+```
+
+```text
+{'UID': 'WOS:000446186000103',
+ 'dates': {'date_created': '2018-10-16T08:20:52.724758',
+           'date_loaded': '2018-09-01T23:59:59.00000',
+           'date_modified': '2020-09-22T11:27:33.607987'},
+ 'dynamic_data': {'citation_related': {...},
+                  'cluster_related': {...},
+                  'wos_usage': {...}},
+ 'r_id_disclaimer': 'ResearcherID data provided by Clarivate Analytics',
+ 'static_data': {'contributors': {...},
+                 'fullrecord_metadata': {...},
+                 'item': {...},
+                 'summary': {...}}}
+```
+
+### Retrieving Static Metadata
+
+The `static_data` contains the following information:
+
+```{r}
+str(fr_article_data$static_data, max.level = 2)
+```
+
+```text
+{'contributors': {'contributor': [...], 'count': 4},
+ 'fullrecord_metadata': {'abstracts': {...},
+                         'addresses': {...},
+                         'category_info': {...},
+                         'fund_ack': {...},
+                         'languages': {...},
+                         'normalized_doctypes': {...},
+                         'normalized_languages': {...},
+                         'refs': {...},
+                         'reprint_addresses': {...}},
+ 'item': {'bib_id': '3 (9): 11392-11406 SEP 2018',
+          'bib_pagecount': {...},
+          'coll_id': 'WOS',
+          'ids': {...},
+          'keywords_plus': {...},
+          'xmlns:xsi': 'http://www.w3.org/2001/XMLSchema-instance',
+          'xsi:type': 'itemType_wos'},
+ 'summary': {'EWUID': {...},
+             'doctypes': {...},
+             'names': {...},
+             'pub_info': {...},
+             'publishers': {...},
+             'titles': {...}}}
+```
+
+Now, we can extract some information out of the static data.
+
+```{r}
+# Extract contributors' names and ORCID ID (if available)
+contributors <- fr_article_data$static_data$contributors$contributor
+for(contributor in contributors)
+{
+    if ("orcid_id" %in% names(contributor$name))
+    {
+        print(paste0(contributor$name$display_name, ": ", contributor$name$orcid_id))
+    } else {
+        print(contributor$name$display_name)
+    }
+}
+```
+
+```text
+AMBURE, PRAVIN
+Roy, Kunal
+Kar, Supratik: 0000-0002-9411-2091
+Roy, Kunal: 0000-0003-4486-8074
+```
+
+```{r}
+# Print the funding acknowledgement data
+fr_article_data$static_data$fullrecord_metadata$fund_ack$grants
+```
+
+```text
+{'count': 1,
+ 'grant': {'grant_agency_names': [{'pref': 'Y',
+    'content': 'University Grants Commission, India'},
+   {'pref': 'N', 'content': 'UGC, New Delhi'}],
+  'grant_agency': 'UGC, New Delhi'}}
+```
+
+```{r}
+# Print publisher data
+fr_article_data$static_data$summary$publishers$publisher
+```
+
+```text
+{'names': {'count': 1,
+  'name': {'seq_no': 1,
+   'role': 'publisher',
+   'full_name': 'AMER CHEMICAL SOC',
+   'unified_name': 'Amer Chemical Soc',
+   'addr_no': 1,
+   'display_name': 'AMER CHEMICAL SOC'}},
+ 'address_spec': {'city': 'WASHINGTON',
+  'addr_no': 1,
+  'full_address': '1155 16TH ST, NW, WASHINGTON, DC 20036 USA'}}
+```
+
+### Retrieving Dynamic Metadata
+
+The `dynamic_data` contains the following information:
+
+```{r}
+str(fr_article_data$dynamic_data, max.level = 2)
+```
+
+```text
+{'citation_related': {'SDG': {...},
+                      'citation_topics': {...},
+                      'tc_list': {...},
+                      'tc_list_cc': {...}},
+ 'cluster_related': {'identifiers': {...}},
+ 'wos_usage': {'alltime': 14, 'last180days': 0}}
+```
+
+```{r}
+fr_article_data$dynamic_data$citation_related$citation_topics$subj_group$subject
+```
+
+```text
+[{'content-type': 'macro', 'content-id': '2', 'content': 'Chemistry'},
+ {'content-type': 'meso',
+  'content-id': '2.123',
+  'content': 'Protein Structure, Folding & Modelling'},
+ {'content-type': 'micro', 'content-id': '2.123.778', 'content': 'QSAR'}]
+```
+
+```{r}
+fr_article_data$dynamic_data$cluster_related$identifiers$identifier
+```
+
+```text
+[{'type': 'issn', 'value': '2470-1343'},
+ {'type': 'doi', 'value': '10.1021/acsomega.8b01647'},
+ {'type': 'pmid', 'value': 'MEDLINE:31459245'}]
+```
+
+```{r}
+dbs <- fr_article_data$dynamic_data$citation_related$tc_list$silo_tc
+
+for (db in dbs)
+{
+    if (db$coll_id == "WOS")
+    {
+        print(paste0("There are ", db$local_count, " citations in the WOS database."))
+    }
+}
+```
+
+```text
+There are 104 citations in the WOS database.
+```
+
+
+## 5. Retrieving References from an Article (WOS Expanded)
+
+In this example, we use the `references` endpoint to retrieve the articles that a given article cites.
+
+```{r}
+base_url <- "https://wos-api.clarivate.com/api/wos/references"
+
+if (!is.null(fr_article_data))
+{
+    # Use the WOS ID of the article from the previous example
+    wos_id <- fr_article_data$UID
+
+    tryCatch ({
+              response <- request(base_url) |>
+                            req_headers(
+                              "X-ApiKey" = WOS_EXPANDED_KEY
+                              ) |>
+                            req_url_query(
+                                databaseId = "WOS",
+                                uniqueId = wos_id,
+                                count = 100,
+                                firstRecord = 1
+                            ) |>
+                            req_perform()
+  
+        data <- resp_body_json(response)
+        print(paste0(data$QueryResult$RecordsFound, " records found"))
+
+    }, error = function(e) {
+        message("Error retrieving data: ", e$message)
+        data <- NULL
+    })
+} else {
+    wos_id <- NULL
+}
+```
+
+```text
+43 records found
+```
+
+```{r}
+data$Data[[1]]
+```
+
+```text
+{'UID': 'WOS:000425492800015',
+ 'CitedAuthor': 'Gajewicz, A.',
+ 'TimesCited': '58',
+ 'Year': '2018',
+ 'Page': '408',
+ 'Volume': '5',
+ 'CitedWork': 'ENVIRONMENTAL SCIENCE-NANO',
+ 'CitedTitle': "How to judge whether QSAR/read-across predictions can be trusted: a novel approach for establishing a model's applicability domain",
+ 'DOI': '10.1039/c7en00774d'}
+```
+
+```{r}
+# Print data for the first 3 results
+categories <- c("CitedAuthor", "CitedTitle", "CitedWork", "Year", "Volume", "Page", "DOI")
+
+for (i in 1:min(3, length(data$Data)))
+{
+    article <- data$Data[[i]]
+    line = character()
+    for (category in categories)
+    {
+        x <- article[[category]]
+        if (!is.null(x))
+        {
+            line <- c(line, x)
+        }
+    }
+    cat(paste(line, collapse = ", "), "\n")
+}
+```
+
+```text
+Gajewicz, A., How to judge whether QSAR/read-across predictions can be trusted: a novel approach for establishing a model's applicability domain, ENVIRONMENTAL SCIENCE-NANO, 2018, 5, 408, 10.1039/c7en00774d
+Liu, Ruifeng, General Approach to Estimate Error Bars for Quantitative Structure-Activity Relationship Predictions of Molecular Activity, JOURNAL OF CHEMICAL INFORMATION AND MODELING, 2018, 58, 1561, 10.1021/acs.jcim.8b00114
+Roy, Kunal, Is it possible to improve the quality of predictions from an "intelligent" use of multiple QSAR/QSPR/QSTR models?, JOURNAL OF CHEMOMETRICS, 2018, 32, , 10.1002/cem.2992
+```
+
+
+## 6. Retrieving Citations from an Article (WOS Expanded)
+
+In this example, we'll use the `citing` endpoint to retrieve the articles that cite a given article.
+
+```{r}
+base_url <- "https://wos-api.clarivate.com/api/wos/citing"
+
+if (!is.null(wos_id))
+{
+    tryCatch ({
+            response <- request(base_url) |>
+                        req_headers(
+                            "X-ApiKey" = WOS_EXPANDED_KEY
+                            ) |>
+                        req_url_query(
+                            databaseId = "WOS",
+                            uniqueId = wos_id,
+                            # Retrieve the Full Record (goes against Full Record request limit)
+                            optionView = "FR",
+                            count = 100,
+                            firstRecord = 1
+                        ) |>
+                        req_perform()
+  
+    data <- resp_body_json(response)
+    # Display results of query
+    print(paste0(data$QueryResult$RecordsFound, " records found"))
+
+    }, error = function(e) {
+        message("Error retrieving data: ", e$message)
+        data <- NULL
+    })
+}
+```
+
+```text
+101 records found
+```
+
+```{r}
+# Print the first record of the results
+str(data$Data$Records$records$REC[[1]], max.level = 2)
+```
+
+```text
+{'UID': 'WOS:001403397400001',
+ 'dates': {'date_created': '2025-01-29T19:36:46.347668',
+           'date_loaded': '2025-01-29T23:59:59.00000',
+           'date_modified': '2025-03-24T00:14:45.279841'},
+ 'dynamic_data': {'citation_related': {...},
+                  'cluster_related': {...},
+                  'wos_usage': {...}},
+ 'r_id_disclaimer': 'ResearcherID data provided by Clarivate Analytics',
+ 'static_data': {'contributors': {...},
+                 'fullrecord_metadata': {...},
+                 'item': {...},
+                 'summary': {...}}}
+```
+
+```{r}
+str(data$Data$Records$records$REC[[1]]$static_data, max.level = 2)
+```
+
+```text
+{'contributors': {'contributor': [...], 'count': 3},
+ 'fullrecord_metadata': {'abstracts': {...},
+                         'addresses': {...},
+                         'category_info': {...},
+                         'fund_ack': {...},
+                         'keywords': {...},
+                         'languages': {...},
+                         'normalized_doctypes': {...},
+                         'normalized_languages': {...},
+                         'refs': {...},
+                         'reprint_addresses': {...}},
+ 'item': {'bib_id': '279: - FEB 2025',
+          'bib_pagecount': {...},
+          'coll_id': 'WOS',
+          'ids': {...},
+          'keywords_plus': {...},
+          'xmlns:xsi': 'http://www.w3.org/2001/XMLSchema-instance',
+          'xsi:type': 'itemType_wos'},
+ 'summary': {'EWUID': {...},
+             'doctypes': {...},
+             'names': {...},
+             'pub_info': {...},
+             'publishers': {...},
+             'titles': {...}}}
+```
+
+```{r}
+# Print data for the first 4 citations
+citations <- data$Data$Records$records$REC
+
+for (citation in citations[1:min(3, length(citations))])
+{
+    first_author = ""
+    title = ""
+    source = ""
+    year = ""
+    volume = ""
+    page = ""
+
+    # Grab the name of the first author listed
+    first_author <- citation$static_data$summary$names$name[[1]]$full_name
+
+    # Grab source and article titles
+    metadatums <- citation$static_data$summary$titles$title
+    for (metadatum in metadatums)
+    {
+        if (metadatum$type == "item")
+        {
+            title <- metadatum$content
+        } else if (metadatum$type == "source") {
+            source <- metadatum$content
+        }
+    }
+    # Grab year and volume
+    pub_info <- citation$static_data$summary$pub_info
+    year <- pub_info$pubyear
+
+    # Leave empty if no Volume given
+    volume <- if (!is.null(pub_info$vol)) pub_info$vol else ""
+
+    # Leave empty if no page given
+    page <- if (!is.null(pub_info$page$begin)) pub_info$page$begin else ""
+
+    cat(
+        sprintf(
+            "%s, %s, %s, %s, %s, %s\n",
+            first_author, title, source, year, volume, page
+        )
+    )
+}
+```
+
+```text
+Pore, Souvik, Intelligent consensus-based predictions of early life stage toxicity in fish tested in compliance with OECD Test Guideline 210, AQUATIC TOXICOLOGY, 2025, 279, 
+El Yaqoubi, Mohamed, Pyridopyrazine derivatives as highly selective histamine H4 receptor antagonist for the treatment of atopic dermatitis: QSAR modeling and molecular docking studies, AIMS ALLERGY AND IMMUNOLOGY, 2024, 8, 303
+Chen, Shuo, High-throughput prediction of oral acute toxicity in<i> Rat</i> and<i> Mouse</i> of over 100,000 polychlorinated persistent organic pollutants (PC-POPs) by interpretable data fusion-driven machine learning global models, JOURNAL OF HAZARDOUS MATERIALS, 2024, 480, 
+```

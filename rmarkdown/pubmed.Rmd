@@ -11,7 +11,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-# PubMed API in Python
+# PubMed API in R
 
 by Michael T. Moen and Adam M. Nguyen
 
@@ -251,7 +251,8 @@ We can sort by publication type by adding `AND` into the search:
 - `AND` in the `term` parameter indicates that both conditions must be present
 - `[pt]` specifies that the filter type is publication type
 
-More filters can be found at <a href="https://pubmed.ncbi.nlm.nih.gov/help/" target="_blank">PubMed Help</a>.
+Additional search filters and information can be found in the <a href="https://pubmed.ncbi.nlm.nih.gov/help/" target="_blank">PubMed User Guide</a>.
+
 
 ```{r}
 params <- list(

@@ -10,12 +10,14 @@ output:
 
 by Adam M. Nguyen, Michael T. Moen, and Sameeksha Sharma
 
-::: rmd-btn-wrapper
-<a class="rmd-btn"
+<div class="rmd-btn-wrapper">
+  <a class="rmd-btn"
      href="https://github.com/UA-Libraries-Research-Data-Services/UALIB_ScholarlyAPI_Cookbook/blob/main/rmarkdown/casc.Rmd"
      target="_blank"
-     rel="noreferrer"> View RMarkdown File </a>
-:::
+     rel="noreferrer">
+    View RMarkdown File
+  </a>
+</div>
 
 The CAS Common Chemistry API provides programmatic access to a curated subset, offering information on nearly 500,000 chemical substances.
 
@@ -240,7 +242,7 @@ image_str <- charToRaw(casrn1_data$image)
 image_read(image_str, density = 300)
 ```
 
-![Molecular drawing of Ethyl cyclohexanepropionate. The molecule consists of a cyclohexane ring, a propanoate chain attached to one carbon of the ring, and an ethyl ester group on the carboxylic acid end](_figures/casc/molecule-drawing-1.png)<!-- -->
+![Molecular drawing of Ethyl cyclohexanepropionate. The molecule consists of a cyclohexane ring, a propanoate chain attached to one carbon of the ring, and an ethyl ester group on the carboxylic acid end.](_figures/casc/molecule-drawing-1.png)<!-- -->
 
 ## 2. Common Chemistry API Record Detail Retrieval in a Loop
 
@@ -345,31 +347,31 @@ imgs <- lapply(list, function(x) {charToRaw(x$image)})
 image_read(imgs[[1]], density = 300)
 ```
 
-![Molecular drawing of Ethyl 3-cyclohexylpropanoate. The molecule consists of a cyclohexane ring, a propanoate chain attached to one carbon of the ring, and an ethyl ester group on the carboxylic acid end](_figures/casc/molecule-loop-1.png)<!-- -->
+![Molecular drawing of Ethyl 3-cyclohexylpropanoate. The molecule consists of a cyclohexane ring, a propanoate chain attached to one carbon of the ring, and an ethyl ester group on the carboxylic acid end.](_figures/casc/molecule-loop-1.png)<!-- -->
 
 ``` r
 image_read(imgs[[2]], density = 300)
 ```
 
-![Molecular drawing of Ethyl non-2-ynoate. The molecule consists of an ester containing an alkyne. The acid portion has 9 carbons, with a triple bond between C2 and C3](_figures/casc/molecule-loop-2.png)<!-- -->
+![Molecular drawing of Ethyl non-2-ynoate. The molecule consists of an ester containing an alkyne. The acid portion has 9 carbons, with a triple bond between C2 and C3.](_figures/casc/molecule-loop-2.png)<!-- -->
 
 ``` r
 image_read(imgs[[3]], density = 300)
 ```
 
-![Molecular drawing of Ethyl 3-(1H-imidazol-1-yl) propanoate. It consists of an ester and an imidazole ring](_figures/casc/molecule-loop-3.png)<!-- -->
+![Molecular drawing of Ethyl 3-(1H-imidazol-1-yl) propanoate. It consists of an ester and an imidazole ring.](_figures/casc/molecule-loop-3.png)<!-- -->
 
 ``` r
 image_read(imgs[[4]], density = 300)
 ```
 
-![Molecular drawing of Ethyl 3-(3-ethoxy-3-oxopropyl) benzoate. The molecule consists of a benzene ring with two ester-containing groups](_figures/casc/molecule-loop-4.png)<!-- -->
+![Molecular drawing of Ethyl 3-(3-ethoxy-3-oxopropyl) benzoate. The molecule consists of a benzene ring with two ester-containing groups.](_figures/casc/molecule-loop-4.png)<!-- -->
 
 ``` r
 image_read(imgs[[5]], density = 300)
 ```
 
-![Molecular drawing of Ethyl cyclohex-1-ene-1-carboximidate. The molecule consists of a cyclohexene ring, an imidate group, and an ethyl group](_figures/casc/molecule-loop-5.png)<!-- -->
+![Molecular drawing of Ethyl cyclohex-1-ene-1-carboximidate. The molecule consists of a cyclohexene ring, an imidate group, and an ethyl group.](_figures/casc/molecule-loop-5.png)<!-- -->
 
 ### Select Specific Data
 
@@ -859,7 +861,7 @@ hist(as.numeric(mms), # Reformat mms type to numeric and call as x variable
      col = "plum", ) # Color
 ```
 
-![Histogram representing the number of available molecular mass values for selen\* Search](_figures/casc/molecular-mass-histogram-1.png)<!-- -->
+![Histogram representing the number of available molecular mass values.](_figures/casc/molecular-mass-histogram-1.png)<!-- -->
 
 We can also make a kernel density plot, a graph that uses a continuous curve to depict the distribution of the data with respect to the molecular mass values. This will give some more fidelity as opposed to the histogram.
 
@@ -869,4 +871,4 @@ plot(d, main = "Kernel Density of Available mms values")
 polygon(d, col = "plum", border = "black")
 ```
 
-![Kernel density plot of molecular masses from selen\* Search showing most compounds clustered near 200 g/mol with a long tail toward higher masses](_figures/casc/molecular-mass-kernel-1.png)<!-- -->
+![Kernel density plot of molecular masses showing most compounds clustered near 200 g/mol with a long tail toward higher masses.](_figures/casc/molecular-mass-kernel-1.png)<!-- -->

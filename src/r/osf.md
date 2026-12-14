@@ -9,7 +9,15 @@ output:
 
 by Nick Peinitz, Avery Fernandez and Michael T. Moen
 
-<div class="rmd-btn-wrapper"> <a class="rmd-btn" href="https://github.com/UA-Libraries-Research-Data-Services/UALIB_ScholarlyAPI_Cookbook/blob/main/rmarkdown/osf.Rmd" target="\_blank" rel="noreferrer"> View RMarkdown File </a> </div>
+<div class="rmd-btn-wrapper">
+  <a class="rmd-btn"
+     href="https://github.com/UA-Libraries-Research-Data-Services/UALIB_ScholarlyAPI_Cookbook/blob/main/rmarkdown/osf.Rmd"
+     target="_blank"
+     rel="noreferrer">
+    View RMarkdown File
+  </a>
+</div>
+
 
 The OSF API allows users to fetch metadata and files from the OSF platform. This cookbook will guide you through the setup and usage of the API, including fetching metadata for preprints and downloading PDFs.
 
@@ -33,11 +41,11 @@ Please see the following resources for more information on API usage:
 
 The following external libraries need to be installed into your environment to run the code examples in this tutorial:
 
-- <a href="https://github.com/r-lib/httr" target="\_blank">httr</a>
+- <a href="https://cran.r-project.org/web/packages/httr2/index.html" target="_blank">httr2: Perform HTTP Requests and Process the Responses</a>
 
-- <a href="https://github.com/gaborcsardi/dotenv" target="\_blank">dotenv</a>
+- <a href="https://cran.r-project.org/web/packages/dotenv/index.html" target="_blank">dotenv: Load Environment Variables from '.env'</a>
 
-- <a href="https://github.com/jeroen/jsonlite" target="\_blank">jsonlite</a>
+- <a href="https://cran.r-project.org/web/packages/jsonlite/index.html" target="_blank">jsonlite: A Simple and Robust JSON Parser and Generator for R</a>
 
 We import the libraries used in this tutorial below:
 
@@ -49,7 +57,7 @@ library(jsonlite)
 
 ### Import Access Token
 
-Authentication is not required to access the OSF API, but will increase your rate limit. You can sign up for one <a href="https://osf.io/settings/tokens/" target="\_blank">here</a>.
+Authentication is not required to access the OSF API, but will increase your rate limit. You can sign up for one on the <a href="https://osf.io/settings/tokens/" target="\_blank">Open Science Framework </a> website.
 
 We keep our API key in a `.env` file and use the `dotenv` library to access it. If you would like to use this method, create a file named `.env` in the same directory as this file and add the following line to it:
 

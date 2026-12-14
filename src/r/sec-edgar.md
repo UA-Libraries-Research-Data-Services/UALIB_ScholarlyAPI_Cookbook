@@ -1,5 +1,6 @@
 ---
 title: "SEC EDGAR API in R"
+lang: en 
 output: 
   html_document:
     keep_md: true
@@ -45,6 +46,8 @@ The following packages need to be installed into your environment to run the cod
 
 - <a href="https://cran.r-project.org/web/packages/httr/index.html" target="_blank">httr: Tools for Working with URLs and HTTP</a>
 - <a href="https://cran.r-project.org/web/packages/jsonlite/index.html" target="_blank">jsonlite: A Simple and Robust JSON Parser and Generator for R</a>
+- <a href="https://cran.r-project.org/web/packages/dotenv/index.html" target="_blank">dotenv: Load Environment Variables from '.env'</a>
+
 
 We load the libraries used in this tutorial below:
 
@@ -85,11 +88,11 @@ if (nzchar(Sys.getenv("SEC_EDGAR_USER_AGENT"))) {
 
 In addition to the publicly available API, SEC EDGAR data can also be access via a bulk data download, which is compiled nightly. This approach is advantageous when working with large datasets, since it does not require making many individual API calls. However, it requires about 15 GB of storage to install and is more difficult to keep up to date.
 
-To access this data, download the companyfacts.zip file under the 'Bulk data' heading at the bottom of <a href="https://www.sec.gov/edgar/sec-api-documentation" target="_blank">the SEC EDGAR documentation</a>.
+To access this data, download the `companyfacts.zip` file under the 'Bulk data' heading at the bottom of <a href="https://www.sec.gov/edgar/sec-api-documentation" target="_blank">the SEC EDGAR documentation</a>.
 
 ## 1. Obtaining Marketing Expenses for Amazon
 
-To access the data from an individual company, we must first obtain its Central Index Key (CIK) value. These values can be obtained by searching for a company <a href="https://www.sec.gov/edgar/search/#" target="_blank">here</a>. Alternatively, you can find a list of all companies and their CIK value <a href="https://www.sec.gov/Archives/edgar/cik-lookup-data.txt" target="_blank">here</a>.
+To access the data from an individual company, we must first obtain its Central Index Key (CIK) value. These values can be obtained by searching for a company at <a href="https://www.sec.gov/edgar/search/#" target="_blank">EDGAR advanced search</a>. Alternatively, you can find a list of all companies and their CIK value <a href="https://www.sec.gov/Archives/edgar/cik-lookup-data.txt" target="_blank">EGDAR archives</a>.
 
 For this section of the guide, we'll use Amazon (AMZN) as an example, which has a CIK of 0001018724.
 
@@ -221,7 +224,7 @@ barplot(
 axis(2, las = 1)
 ```
 
-![](_figures/sec-edgar/amzn_marketing_expenses-1.png)<!-- -->
+![Bar graph plotting Amazon.com Inc. Marketing Expenses per Fiscal Year from 2007 to 2025.](_figures/sec-edgar/amzn_marketing_expenses-1.png)<!-- -->
 
 ## 2. Number of Shares Outstanding for Tesla
 
@@ -395,7 +398,7 @@ hist(
 axis(2, las = 1)
 ```
 
-![](_figures/sec-edgar/total-assets-1.png)<!-- -->
+![ Logarithmic bar graph showing the number of companies by total assets reported for the first quarter for 2024.](_figures/sec-edgar/total-assets-1.png)<!-- -->
 
 Note that for the above data, the 0-1 bucket indicates that a company reported between 0 and 9 USD in assets, while the 12-13 bucket indicates that a company reported between $10^{12}$ and $10^{13}$ (or one trillion and ten trillion) USD in assets.
 

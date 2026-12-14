@@ -1,5 +1,6 @@
 ---
 title: "World Bank API in R"
+lang: en
 output: 
   html_document:
     keep_md: true
@@ -185,7 +186,7 @@ text(
 box(bty = "l", col = "#CCCCCC")
 ```
 
-![](_figures/world-bank/top20_gdp_per_capita-1.png)<!-- -->
+![Bar graph plotting the top 20 countries by GDP per capita in 2024.](_figures/world-bank/top20_gdp_per_capita-1.png)<!-- -->
 
 ## 2. Comparing Scientific and Technical Journal Articles by Country
 

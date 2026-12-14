@@ -45,12 +45,14 @@ The following external libraries need to be installed into your environment to r
 
 - <a href="https://cran.r-project.org/web/packages/httr/index.html" target="_blank">httr: Tools for Working with URLs and HTTP</a>
 - <a href="https://cran.r-project.org/web/packages/jsonlite/index.html" target="_blank">jsonlite: A Simple and Robust JSON Parser and Generator for R</a>
+- <a href="https://cran.r-project.org/web/packages/dotenv/index.html" target="_blank">dotenv: Load Environment Variables from '.env'</a>
 
 We load the libraries used in this tutorial below:
 
 
 ``` r
 library(httr)
+library(dotenv)
 library(jsonlite)
 ```
 
@@ -58,7 +60,7 @@ library(jsonlite)
 
 The CrossRef API requires users to provide an email address in API requests. 
 
-We keep our email address in a `.Renviron` file and use the `Sys.getenv()` library to access it. If you would like to use this method, create a `.Renviron` file and add the following line to it:
+We keep our API key in a separate file, a `.env` file, and use the `dotenv` library to access it. If you use this method, create a file named `.env` in the same directory as this notebook and add the following line to it:
 
 ```text
 EMAIL="PUT_YOUR_EMAIL_HERE"
@@ -66,6 +68,7 @@ EMAIL="PUT_YOUR_EMAIL_HERE"
 
 
 ``` r
+load_dot_env()
 if (nzchar(Sys.getenv("EMAIL"))) {
   print("Email successfully loaded.")
 } else {

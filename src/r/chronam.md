@@ -61,7 +61,7 @@ library(qpdf)
 
 ## 1. Retrieve Publication Information by LCCN
 
-A Library of Congress Control Number (LCCN) is a unique ID used to identify records within the Library of Congress. The loc\.gov API identifies newspapers and other records using LCCNs. We can query the API once we have the LCCN for the newspaper and even ask for particular issues and editions. For example, the following link lists newspapers published in the state of Alabama, from which the LCCN can be obtained: <a href="https://chroniclingamerica.loc.gov/newspapers/?state=Alabama" target="_blank">Chronicling America: Alabama Newspapers</a>.
+A Library of Congress Control Number (LCCN) is a unique ID used to identify records within the Library of Congress. The loc\.gov API identifies newspapers and other records using LCCNs. We can query the API once we have the LCCN for the newspaper and even ask for particular issues and editions. For example, the following link lists newspapers published in the state of Alabama, from which the LCCN can be obtained from the <a href="https://chroniclingamerica.loc.gov/newspapers/?state=Alabama" target="_blank">Chronicling America: Alabama Newspapers</a> website.
 
 Here is an example with the Alabama State Intelligencer:
 
@@ -394,7 +394,7 @@ legend(
 )
 ```
 
-![](_figures/chronam/crimson-tide-reporting-1.png)<!-- -->
+![Line graph of the references to Crimson Tide Football, plotted as page count, by month, from 1923 - 1927.](_figures/chronam/crimson-tide-reporting-1.png)<!-- -->
 
 ## 4. Mentions of Keywords in the Birmingham Age-Herald
 
@@ -486,4 +486,4 @@ hist(
 )
 ```
 
-![](_figures/chronam/labor-strike-reporting-1.png)<!-- -->
+![Bar graph representing the number of pages in the Birmingham Age-Herald referencing “Labor” and “Strike” by year.](_figures/chronam/labor-strike-reporting-1.png)<!-- -->

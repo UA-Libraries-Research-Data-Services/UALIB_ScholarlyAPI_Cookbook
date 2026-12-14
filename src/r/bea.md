@@ -45,9 +45,11 @@ Please see the following resources for more information on API usage:
 
 The following external libraries need to be installed into your environment to run the code examples in this tutorial:
 
-- <a href="https://github.com/r-lib/httr2" target="_blank">httr2</a>
-- <a href="https://github.com/gaborcsardi/dotenv" target="_blank">dotenv</a>
-- <a href="https://github.com/tidyverse/ggplot2" target="_blank">ggplot2</a>
+- <a href="https://cran.r-project.org/web/packages/httr2/index.html" target="_blank">httr2:
+  Perform HTTP Requests and Process the Responses</a>
+- <a href="https://cran.r-project.org/web/packages/dotenv/index.html" target="_blank">dotenv: Load Environment Variables from a .env File</a>
+- <a href="https://cran.r-project.org/web/packages/ggplot2/index.html" target="_blank">ggplot2:
+  Create Elegant Data Visualisations Using the Grammar of Graphics</a>
 
 We import the libraries used in this tutorial below:
 
@@ -59,7 +61,8 @@ library(ggplot2)
 
 ### Import UserID
 
-An UserID is required to access the BEA API. You can sign up for one <a href="https://apps.bea.gov/api/signup/" target="_blank">here</a>.
+A UserID is required to access the BEA API. You can sign up for one <a href="https://apps.bea.gov/api/signup/" target="_blank">BEA API key signup</a> page.
+
 
 We keep our API key in a `.env` file and use the `dotenv` library to access it. If you would like to use this method, create a file named `.env` in the same directory as this notebook and add the following line to it:
 
@@ -78,7 +81,7 @@ if (API_KEY == "") {
 
 ## 1. Finding Value Added by Industry
 
-*Note: This section uses the GDP by Industry dataset, which can be explored <a href="https://apps.bea.gov/iTable/?reqid=150&step=2&isuri=1&categories=gdpxind&_gl=1*" target="_blank">here</a>.*
+*Note: This section uses the <a href="https://apps.bea.gov/iTable/?reqid=150&step=2&isuri=1&categories=gdpxind&_gl=1*" target="_blank">GDP by Industry dataset</a>.*
 
 To get started, let's use the `GetDatasetList` method to get a list of all tables in the BEA database. In this example, we are interested in the `GDPbyIndustry` table.
 
@@ -598,7 +601,7 @@ Private industries                                                         : 231
 
 ## 2. Finding Wages by Year through NIPA Tables
 
-*Note: This section uses the National Income and Product Accounts (NIPA) dataset, which can be explored <a href="https://apps.bea.gov/iTable/?reqid=19&step=2&isuri=1&categories=survey" target="_blank">here</a>.*
+*Note: This section uses the <a href="https://apps.bea.gov/iTable/?reqid=19&step=2&isuri=1&categories=survey" target="_blank">National Income and Product Accounts (NIPA) dataset </a>.*
 
 In this section, we query the `NIPA` dataset. In order to find what parameters are necessary to query this dataset, we must first use the `GetParameterList`:
 

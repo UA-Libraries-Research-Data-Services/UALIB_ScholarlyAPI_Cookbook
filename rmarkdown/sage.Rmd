@@ -1,8 +1,9 @@
 ---
 title: "Sage Journals Text and Data Mining in R"
-output: 
+output:
   html_document:
     keep_md: true
+  pdf_document: default
 ---
 
 ```{r setup, include=FALSE}
@@ -56,6 +57,7 @@ We load the libraries used in this tutorial below:
 
 ```{r import-libraries}
 library(httr)
+library(dotenv)
 library(jsonlite)
 ```
 
@@ -63,13 +65,14 @@ library(jsonlite)
 
 The CrossRef API requires users to provide an email address in API requests. 
 
-We keep our email address in a `.Renviron` file and use the `Sys.getenv()` library to access it. If you would like to use this method, create a `.Renviron` file and add the following line to it:
+We keep our API key in a separate file, a `.env` file, and use the `dotenv` library to access it. If you use this method, create a file named `.env` in the same directory as this notebook and add the following line to it:
 
 ```text
 EMAIL="PUT_YOUR_EMAIL_HERE"
 ```
 
 ```{r import-email}
+load_dot_env()
 if (nzchar(Sys.getenv("EMAIL"))) {
   print("Email successfully loaded.")
 } else {

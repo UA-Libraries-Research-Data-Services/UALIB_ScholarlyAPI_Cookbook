@@ -3,9 +3,6 @@ title: "U.S. Bureau of Labor Statistics in R"
 output: 
   html_document:
     keep_md: true
-editor_options: 
-  markdown: 
-    wrap: 72
 ---
 
 
@@ -15,12 +12,15 @@ editor_options:
 By Sameeksha Sharma
 
 
-::: rmd-btn-wrapper
-<a class="rmd-btn"
-     href="https://github.com/UA-Libraries-Research-Data-Services/UALIB_ScholarlyAPI_Cookbook/blob/main/rmarkdown/bls.md"
+<div class="rmd-btn-wrapper">
+  <a class="rmd-btn"
+     href="https://github.com/UA-Libraries-Research-Data-Services/UALIB_ScholarlyAPI_Cookbook/blob/main/rmarkdown/bls.Rmd"
      target="_blank"
-     rel="noreferrer"> View RMarkdown File </a>
-:::
+     rel="noreferrer">
+    View RMarkdown File
+  </a>
+</div>
+
 
 The Bureau of Labor Statistics (BLS) API allows users to retrieve
 official U.S. economic data directly into their programs instead of
@@ -145,8 +145,8 @@ if (nzchar(API_KEY)) {
 # 1. Find the Average Price of Eggs Over Time
 
 The endpoints of the BLS API are found using the Series ID of the
-specific dataset. These series IDs can be found
-<a href="https://www.bls.gov/data/" target="_blank">here.</a>
+specific dataset. These series IDs can be found on the
+<a href="https://www.bls.gov/data/" target="_blank"> BLS Data Tools page.</a>
 
 Below, we'll build a POST request for the API to find the average price
 of a dozen eggs each month from 2020 through September 2026.
@@ -384,7 +384,7 @@ ggplot(monthly_prices, aes(x = date, y = value)) +
   )
 ```
 
-![Scatter plot of average monthly prices for a dozen eggs from March 2020 to September 2026](_figures/bls/average_cost_of_groceries.png)
+![Scatter plot of average monthly prices for a dozen eggs from March 2020 to September 2026.](_figures/bls/average_cost_of_groceries.png)
 
 # 2.Find the Average Prices of Multiple Items
 
@@ -634,7 +634,7 @@ ggplot(
   )
 ```
 
-![Multiple scatter plots of the average cost of groceries of various household staples](_figures/bls/average_cost_of_groceries.png)
+![Multiple scatter plots of the average cost of groceries of various household staples.](_figures/bls/average_cost_of_groceries.png)
 
 # 3. Find Yearly Earnings 1982-2026
 
@@ -901,7 +901,7 @@ ggplot(
   )
 ```
 
-![Scatter plot of median earnings for full time workers](_figures\bls\median_earnings.png)
+![Scatter plot of median earnings for full time workers.](_figures\bls\median_earnings.png)
 
 # 4. Finding the Unemployment Rate 1948-2026
 
@@ -1178,4 +1178,4 @@ ggplot(
   )
 ```
 
-![Scatter plot of unemployment rates from 1948-2026](_figures\bls\unemployement_rates.png)
+![Scatter plot of unemployment rates from 1948-2026.](_figures\bls\unemployement_rates.png)

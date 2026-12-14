@@ -45,9 +45,11 @@ The following packages need to be installed into your environment to run the cod
 
 - <a href="https://cran.r-project.org/web/packages/httr/index.html" target="_blank">httr: Tools for Working with URLs and HTTP</a>
 - <a href="https://cran.r-project.org/web/packages/jsonlite/index.html" target="_blank">jsonlite: A Simple and Robust JSON Parser and Generator for R</a>
+- <a href="https://cran.r-project.org/web/packages/dotenv/index.html" target="_blank">dotenv: Load Environment Variables from '.env'</a>
+
 
 We load the libraries used in this tutorial below:
-
+ 
 
 ``` r
 library(httr)
@@ -57,7 +59,7 @@ library(dotenv)
 
 ### Import API Key
 
-An API key is required to access the U.S. Census Data API. You can sign up for one at the <a href="https://api.census.gov/data/key_signup.html" target="_blank">Key Signup page</a>.
+An API key is required to access the U.S. Census Data API. You can sign up for one at the <a href="https://api.census.gov/data/key_signup.html" target="_blank">U.S. Census Bureau's API key registration </a> page.
 
 We keep our API key in a separate file, a `.env` file, and use the `dotenv` library to access it. If you use this method, create a file named `.env` in the same directory as this notebook and add the following line to it:
 
@@ -360,4 +362,4 @@ axis(
 )
 ```
 
-![Scatter plot representing the percentage of population change of each US state including the District of Columbia and Puerto Rico](_figures/us-census/population-plot-1.png)<!-- -->
+![Scatter plot representing the percentage of population change of each US state including the District of Columbia and Puerto Rico.](_figures/us-census/population-plot-1.png)<!-- -->

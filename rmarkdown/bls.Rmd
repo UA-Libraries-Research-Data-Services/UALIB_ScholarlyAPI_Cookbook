@@ -1,11 +1,9 @@
 ---
 title: "U.S. Bureau of Labor Statistics in R"
+lang: en
 output: 
   html_document:
     keep_md: true
-editor_options: 
-  markdown: 
-    wrap: 72
 ---
 
 ```{r setup, include=FALSE}
@@ -19,12 +17,14 @@ knitr::opts_chunk$set(
 By Sameeksha Sharma
 
 
-::: rmd-btn-wrapper
-<a class="rmd-btn"
-     href="https://github.com/UA-Libraries-Research-Data-Services/UALIB_ScholarlyAPI_Cookbook/blob/main/rmarkdown/bls.md"
+<div class="rmd-btn-wrapper">
+  <a class="rmd-btn"
+     href="https://github.com/UA-Libraries-Research-Data-Services/UALIB_ScholarlyAPI_Cookbook/blob/main/rmarkdown/bls.Rmd"
      target="_blank"
-     rel="noreferrer"> View RMarkdown File </a>
-:::
+     rel="noreferrer">
+    View RMarkdown File
+  </a>
+</div>
 
 The Bureau of Labor Statistics (BLS) API allows users to retrieve
 official U.S. economic data directly into their programs instead of
@@ -122,7 +122,7 @@ if (nzchar(API_KEY)) {
 
 The endpoints of the BLS API are found using the Series ID of the
 specific dataset. These series IDs can be found
-<a href="https://www.bls.gov/data/" target="_blank">here.</a>
+<a href="https://www.bls.gov/data/" target="_blank">BLS Data Tools page.</a>
 
 Below, we'll build a POST request for the API to find the average price
 of a dozen eggs each month from 2020 through September 2026.
