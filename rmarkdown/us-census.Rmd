@@ -1,5 +1,6 @@
 ---
 title: "U.S. Census Data API in R"
+lang: en
 output: 
   html_document:
     keep_md: true
@@ -49,6 +50,8 @@ The following packages need to be installed into your environment to run the cod
 
 - <a href="https://cran.r-project.org/web/packages/httr/index.html" target="_blank">httr: Tools for Working with URLs and HTTP</a>
 - <a href="https://cran.r-project.org/web/packages/jsonlite/index.html" target="_blank">jsonlite: A Simple and Robust JSON Parser and Generator for R</a>
+- <a href="https://cran.r-project.org/web/packages/dotenv/index.html" target="_blank">dotenv: Load Environment Variables from '.env'</a> 
+
 
 We load the libraries used in this tutorial below:
 

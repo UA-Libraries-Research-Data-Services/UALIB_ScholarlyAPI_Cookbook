@@ -10,12 +10,14 @@ output:
 
 by Michael T. Moen
 
-::: rmd-btn-wrapper
-<a class="rmd-btn"
+<div class="rmd-btn-wrapper">
+  <a class="rmd-btn"
      href="https://github.com/UA-Libraries-Research-Data-Services/UALIB_ScholarlyAPI_Cookbook/blob/main/rmarkdown/college-scorecard.Rmd"
      target="_blank"
-     rel="noreferrer"> View RMarkdown File </a>
-:::
+     rel="noreferrer">
+    View RMarkdown File
+  </a>
+</div>
 
 The College Scorecard API is an online tool hosted by the U.S. Department of Education that contains data concerning higher education institutions.
 
@@ -78,7 +80,9 @@ To start, we'll use a basic query to find the names of all educational instituti
 
 All of the data for the API can be found using the `v1/schools` endpoint.
 
-Fields in the College Scorecard API are accessed with a `<time>.<category>.<name>` sequence: - `<time>` indicates the year of the data to be accessed. To access the most recent data, use `latest`. - `<category>` and `<name>` can be found in the Data Dictionary file that can be downloaded from the API's documentation. The `<category>` of a field is given by the `dev-category` column in the `Institution_Data_Dictionary` section, and the `<name>` is given by the `developer-friendly name` column.
+Fields in the College Scorecard API are accessed with a `<time>.<category>.<name>` sequence: 
+- `<time>` indicates the year of the data to be accessed. To access the most recent data, use `latest`. 
+- `<category>` and `<name>` can be found in the Data Dictionary file that can be downloaded from the API's documentation. The `<category>` of a field is given by the `dev-category` column in the `Institution_Data_Dictionary` section, and the `<name>` is given by the `developer-friendly name` column.
 
 ``` r
 # Define base URL
@@ -577,7 +581,7 @@ legend(
 )
 ```
 
-![Pie chart showing the program percentage at the University of Alabama including engineering, psychology, biology, education, health, and business ](_figures/college-scorecard/ua-program-pie-chart-1.png)<!-- -->
+![Pie chart showing the program percentage at the University of Alabama including engineering, psychology, biology, education, health, and business.](_figures/college-scorecard/ua-program-pie-chart-1.png)<!-- -->
 
 ``` r
 # Sort the list by values in descending order

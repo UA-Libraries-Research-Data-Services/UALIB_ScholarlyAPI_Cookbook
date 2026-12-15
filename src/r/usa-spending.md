@@ -1,5 +1,6 @@
 ---
 title: "USAspending API in R"
+lang: en
 output: 
   html_document:
     keep_md: true
@@ -7,7 +8,7 @@ output:
 
 
 
-# USAspending API in Python
+# USAspending API in R
 
 by Adam M. Nguyen and Michael T. Moen
 
@@ -262,7 +263,7 @@ legend(
 )
 ```
 
-![](_figures/usa-spending/subagency-obligations-1.png)<!-- -->
+![Pie chart plotting the obligations of subagencies of the Department of Defense.](_figures/usa-spending/subagency-obligations-1.png)<!-- -->
 
 ## 3. Accessing Fiscal Data Per Year
 
@@ -362,7 +363,7 @@ barplot(
 )
 ```
 
-![](_figures/usa-spending/hhs-bar-plot-1.png)<!-- -->
+![Bar graph representing the total budgetary resources of the Department of Health and Human Services for each fiscal year from 2017 to 2025.](_figures/usa-spending/hhs-bar-plot-1.png)<!-- -->
 
 ## 4. Breaking Down Award Categories
 
@@ -450,4 +451,4 @@ legend(
 )
 ```
 
-![](_figures/usa-spending/award-categories-1.png)<!-- -->
+![Pie chart indicating the percentage distribution of the budget for the Department of the Interior across contracts, direct payments, grants, and other award categories.](_figures/usa-spending/award-categories-1.png)<!-- -->

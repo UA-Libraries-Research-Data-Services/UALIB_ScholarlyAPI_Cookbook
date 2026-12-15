@@ -44,6 +44,7 @@ Please see the following resources for more information on API usage:
 The following packages need to be installed into your environment to run the code examples in this tutorial. These packages can be installed with `install.packages()`.
 
 - <a href="https://cran.r-project.org/web/packages/httr/index.html" target="_blank">httr: Tools for Working with URLs and HTTP</a>
+- <a href="https://cran.r-project.org/web/packages/dotenv/index.html" target="_blank">dotenv: Load Environment Variables from '.env'</a>
 
 We load the libraries used in this tutorial below:
 

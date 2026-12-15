@@ -1,5 +1,6 @@
 ---
 title: "PubChem API in R"
+lang: en
 output: 
   html_document:
     keep_md: TRUE
@@ -73,7 +74,7 @@ cid_url <- paste0(BASE_URL, "cid/", compoundID, "/PNG")
 image_read(cid_url)
 ```
 
-![](_figures/pubchem/compound-2734162-1.png)<!-- -->
+![Chemical Structure of 1-butyl-3-methylimidazolium.](_figures/pubchem/compound-2734162-1.png)<!-- -->
 
 ### Retrieve InChI and Isomeric SMILES
 
@@ -244,19 +245,19 @@ for(cid in CIDs[1:3]) {
 image_read(content[[1]])
 ```
 
-![](_figures/pubchem/similarity-search-compounds-1.png)<!-- -->
+![Chemical Structure of 1-butylimidazole.](_figures/pubchem/similarity-search-compounds-1.png)<!-- -->
 
 ``` r
 image_read(content[[2]])
 ```
 
-![](_figures/pubchem/similarity-search-compounds-2.png)<!-- -->
+![Chemical Structure of 1-pentylimidazole.](_figures/pubchem/similarity-search-compounds-2.png)<!-- -->
 
 ``` r
 image_read(content[[3]])
 ```
 
-![](_figures/pubchem/similarity-search-compounds-3.png)<!-- -->
+![Chemical Structure of 1-butyl-3-methylimidazolium chloride.](_figures/pubchem/similarity-search-compounds-3.png)<!-- -->
 
 ## 2. PubChem SMARTS Search
 
@@ -369,16 +370,16 @@ for(cid in sq_cids[1:3]) {
 image_read(content[[1]])
 ```
 
-![](_figures/pubchem/smarts-query-compounds-1.png)<!-- -->
+![Chemical Structure of  1- Vinyl-3-(2-(3,4-dimethoxyphenyl)-2-oxoethyl) imidazolium bromide.](_figures/pubchem/smarts-query-compounds-1.png)<!-- -->
 
 ``` r
 image_read(content[[2]])
 ```
 
-![](_figures/pubchem/smarts-query-compounds-2.png)<!-- -->
+![Chemical Structure of 1- Vinyl-3-(2-(5-bromothiophen-2-yl)-2-oxoethyl) imidazolium bromide.](_figures/pubchem/smarts-query-compounds-2.png)<!-- -->
 
 ``` r
 image_read(content[[3]])
 ```
 
-![](_figures/pubchem/smarts-query-compounds-3.png)<!-- -->
+![Chemical Structure of 1- Vinyl-3-(2-(3,4-dichlorophenyl)-2-oxoethyl) imidazolium bromide.](_figures/pubchem/smarts-query-compounds-3.png)<!-- -->

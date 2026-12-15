@@ -1,19 +1,41 @@
 ---
-
-editor_options: 
-  markdown: 
-    wrap: 72
+title: "Scopus API in R"
+lang: en
+output: 
+  html_document:
+    keep_md: true
 ---
 
-# Scopus API in Python
+# Scopus API in R
 
 By Nick Peinitz, Vincent F. Scalfani, and Avery Fernandez
+
+<div class="rmd-btn-wrapper">
+  <a class="rmd-btn"
+     href="https://github.com/UA-Libraries-Research-Data-Services/UALIB_ScholarlyAPI_Cookbook/blob/main/rmarkdown/scopus.Rmd"
+     target="_blank"
+     rel="noreferrer">
+    View RMarkdown File
+  </a>
+</div>
+
 
 The Scopus API, provided by Elsevier, offers programmatic access to a comprehensive database of abstracts and citations from peer-reviewed literature. It supports advanced search capabilities, author and affiliation retrieval, and citation analysis, facilitating a wide range of academic and research applications.
 
 *This tutorial content is intended to help facilitate academic research.*
 
-Please see the following resources for more information on API usage: - Documentation - <a href="http://www.scopus.com" target="_blank">Scopus</a> - <a href="https://dev.elsevier.com/scopus.html" target="_blank">Scopus API</a> - <a href="https://dev.elsevier.com/api_docs.html" target="_blank">Elsevier API Documentation</a> - <a href="https://dev.elsevier.com/use_cases.html" target="_blank">Elsevier API Use Cases</a> - Terms - <a href="https://dev.elsevier.com/api_service_agreement.html" target="_blank">Elsevier API Service Agreement</a> - <a href="https://dev.elsevier.com/policy.html" target="_blank">Elsevier API Policy</a> - Data Reuse - <a href="https://www.elsevier.com/about/policies-and-standards/research-data" target="_blank">Elsevier Research Data Policy</a> - Scopus Platform
+Please see the following resources for more information on API usage: 
+
+- Documentation
+  - <a href="http://www.scopus.com" target="_blank">Scopus</a>
+  - <a href="https://dev.elsevier.com/scopus.html" target="_blank">Scopus API</a>
+  - <a href="https://dev.elsevier.com/api_docs.html" target="_blank">Elsevier API Documentation</a>
+  - <a href="https://dev.elsevier.com/use_cases.html" target="_blank">Elsevier API Use Cases</a>
+- Terms
+  - <a href="https://dev.elsevier.com/api_service_agreement.html" target="_blank">Elsevier API Service Agreement</a>
+  - <a href="https://dev.elsevier.com/policy.html" target="_blank">Elsevier API Policy</a>
+- Data Reuse
+  - <a href="https://www.elsevier.com/about/policies-and-standards/research-data" target="_blank">Elsevier Research Data Policy</a>
 
 ***NOTE:*** Please see access details and rate limit requests for this API in the official documentation.
 
@@ -25,12 +47,12 @@ Please see the following resources for more information on API usage: - Document
 
 The following external libraries need to be installed into your environment to run the code examples in this tutorial:
 
-- <a href="https://github.com/r-lib/httr2" target="_blank">httr2</a>
-- <a href="https://github.com/gaborcsardi/dotenv" target="_blank">dotenv</a>
-- <a href="https://github.com/r-lib/xml2" target="_blank">xml2</a>
-- <a href="https://github.com/tidyverse/dplyr" target="_blank">dplyr</a>
-- <a href="https://github.com/tidyverse/purrr" target="_blank">purrr</a>
-- <a href="https://github.com/tidyverse/tibble" target="_blank">tibble</a>
+- <a href="https://cran.r-project.org/web/packages/httr2/index.html" target="_blank">httr2: Perform HTTP Requests and Process the Responses</a>
+- <a href="https://cran.r-project.org/web/packages/dotenv/index.html" target="_blank">dotenv: Load Environment Variables from '.env'</a>
+- <a href="https://cran.r-project.org/web/packages/xml2/index.html" target="_blank">xml2: Parse XML</a>
+- <a href="https://cran.r-project.org/web/packages/dplyr/index.html" target="_blank">dplyr: A Grammar of Data Manipulation</a>
+- <a href="https://cran.r-project.org/web/packages/purrr/index.html" target="_blank">purrr: Functional Programming Tools</a>
+- <a href="https://cran.r-project.org/web/packages/tibble/index.html" target="_blank">tibble: Simple Data Frames</a>
 
 We import the libraries used in this tutorial below:
 
@@ -122,7 +144,13 @@ List of 6
  $ entry                  :List of 25
 ```
 
-Inside the `search-results` list, there are six keys: \* `entry` - the actual data we want \* `link` - a link to the API endpoint \* `opensearch:Query` - the query we used to get the data \* `opensearch:itemsPerPage` - the number of items per page \* `opensearch:startIndex` - the starting index of the items \* `opensearch:totalResults` - the total number of results
+Inside the `search-results` list, there are six keys: 
+* `entry` : The actual data we want 
+* `link` : A link to the API endpoint 
+*  `opensearch:Query` : The query we used to get the data 
+* `opensearch:itemsPerPage` : The number of items per page 
+* `opensearch:startIndex` : The starting index of the items 
+* `opensearch:totalResults` : The total number of results
 
 ```r
 str(data[["search-results"]]$entry, max.level = 1)

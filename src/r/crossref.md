@@ -1,5 +1,6 @@
 ---
 title: "CrossRef API in R"
+lang: en
 output:
   html_document:
     keep_md: TRUE
@@ -9,7 +10,7 @@ output:
 
 # Crossref API in R
 
-by Michael T. Moen, Cyrus Gomes, Vincent F. Scalfani, and Adam M. Nguyen
+by Michael T. Moen, Cyrus Gomes, Vincent F. Scalfani,Adam M. Nguyen and Sameeksha Sharma 
 
 <div class="rmd-btn-wrapper">
   <a class="rmd-btn"
@@ -25,6 +26,7 @@ The Crossref API provides metadata about publications, including articles, books
 Please see the following resources for more information on API usage:
 - Documentation
     - <a href="https://api.crossref.org/swagger-ui/index.html" target="_blank">Crossref API Documentation</a>
+    - <a href="https://github.com/CrossRef/rest-api-doc/blob/master/api_format.md" target="_blank"> CrossRef GitHub API format </a> 
     - <a href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/a-non-technical-introduction-to-our-api/" target="_blank">Crossref API Introduction</a>
     - <a href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/text-and-data-mining/" target="_blank">Crossref Data Mining</a>
     - <a href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/text-and-data-mining-for-members/" target="_blank">Crossref Data Mining for Members</a>
@@ -38,7 +40,7 @@ Please see the following resources for more information on API usage:
 
 **_NOTE:_** Please see access details and rate limit requests for this API in the official documentation.
 
-*These recipe examples were tested on March 23, 2026.*
+*These recipe examples were tested on November 6, 2026.*
 
 _**Note:**_ From our testing, we have found that the Crossref metadata across publishers and even journals can vary considerably. As a result, it can be easier to work with one journal at a time when using the Crossref API (particularly when trying to extract selected data from records).
 
@@ -50,6 +52,7 @@ The following packages need to be installed into your environment to run the cod
 
 - <a href="https://cran.r-project.org/web/packages/httr/index.html" target="_blank">httr: Tools for Working with URLs and HTTP</a>
 - <a href="https://cran.r-project.org/web/packages/jsonlite/index.html" target="_blank">jsonlite: A Simple and Robust JSON Parser and Generator for R</a>
+- <a href="https://cran.r-project.org/web/packages/dotenv/index.html" target="_blank">dotenv: Load Environment Variables from a .env File</a>
 
 We load the libraries used in this tutorial below:
 
@@ -57,13 +60,14 @@ We load the libraries used in this tutorial below:
 ``` r
 library(httr)
 library(jsonlite)
+library(dotenv)
 ```
 
 ### Import API Key
 
 It is important to provide an email address when making requests to the Crossref API. This is used to contact you in case of any issues with your requests.
 
-We keep our token in a `.Renviron` file that is stored in the working directory and use `Sys.getenv()` to access it. The `.Renviron` should have an entry like the one below.
+We keep our token in a `.env` file that is stored in the working directory and use `Sys.getenv()` to access it. The `.env` should have an entry like the one below.
 
 ```text
 CROSSREF_EMAIL="PUT_YOUR_EMAIL_HERE"
@@ -73,6 +77,7 @@ Below, we can test to whether the email was successfully imported.
 
 
 ``` r
+load_dot_env()
 if (nzchar(Sys.getenv("CROSSREF_EMAIL"))) {
   print("Email successfully loaded.")
 } else {
@@ -188,7 +193,7 @@ In this section, we want to request metadata from multiple DOIs at once. We will
 4. Parse specific data, such as article titles and affiliations.
 
 > **Note**: We include a one-second sleep (`Sys.sleep(1)`) between requests to respect Crossref's <a href="https://api.crossref.org/swagger-ui/index.html" target="_blank">policies</a>. Crossref has usage guidelines that discourage extremely rapid repeated requests. Please also check out Crossref's <a href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/tips-for-using-public-data-files-and-plus-snapshots/" target="_blank">public data file</a> for bulk downloads.
-
+> **Note:** Affiliation output may look different across DOIs because Crossref's schema 5.5.0 split the old single `name` string into separate `name`, `place`, `department`, `acronym`, and `id` fields, not all publishers have re-submitted their records under the new format yet, and some publishers have not deposited complete affiliation data for every field.
 
 ``` r
 dois <- c(
@@ -226,18 +231,38 @@ titles
 
 
 ``` r
+ADDRESS_FIELDS <- c("department", "name", "place", "acronym")
+
 i <- 1
 for (article in doi_metadata) {
-
-  cat(paste("DOI", i, "\n"))
+  cat("DOI", i, "\n")
   authors <- article$message$author
 
   for (k in seq_len(NROW(authors))) {
-    affiliations <- authors$affiliation[[k]]
-    if (is.null(affiliations) || length(affiliations) == 0) {
+    aff <- authors$affiliation[[k]]
+
+    if (is.null(aff) || length(aff) == 0) {
       cat(" - No affiliation provided\n")
     } else {
-      cat(" - ", affiliations$name[1], "\n", sep = "")
+      fields <- intersect(ADDRESS_FIELDS, names(aff))
+      parts <- unlist(lapply(fields, function(f) unlist(aff[[f]])))
+      parts <- parts[nzchar(trimws(parts))]   # drop "" / blank strings
+      line <- paste(parts, collapse = ", ")
+      line <- gsub("(,\\s*)+", ", ", line)   # collapse repeated commas into one
+      cat(" -", line, "\n")
+
+      if ("id" %in% names(aff) && length(aff[["id"]]) > 0) {
+        ids <- aff[["id"]]
+        id_strings <- if (is.data.frame(ids)) {
+          paste0(ids$id, " (", ids[["id-type"]], ")")
+        } else {
+          vapply(ids, function(x) paste0(x$id, " (", x[["id-type"]], ")"), character(1))
+        }
+        cat("   id:", paste(id_strings, collapse = "; "), "\n")
+      }
+
+      unknown <- setdiff(names(aff), c(ADDRESS_FIELDS, "id"))
+      if (length(unknown) > 0) cat("   !! unrecognized field(s):", paste(unknown, collapse = ", "), "\n")
     }
   }
 
@@ -247,36 +272,37 @@ for (article in doi_metadata) {
 ```
 
 ```
-## DOI 1 
-##  - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India
-##  - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India
-##  - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India
-##  - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India
-##  - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India
-##  - Department of Pharmaceutics and Industrial Pharmacy, College of Pharmacy, Taif University, P.O. Box 11099, Taif 21944, Saudi Arabia
-##  - Department of Pharmaceutical Chemistry, College of Pharmacy, Jouf University, Sakaka, Al Jouf 72341, Saudi Arabia
-##  - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India
-## 
-## DOI 2 
-##  - Department of Life Science Informatics and Data Science, B-IT, LIMES Program Unit Chemical Biology and Medicinal Chemistry, Rheinische Friedrich-Wilhelms-Universität, Friedrich-Hirzebruch-Allee 6, D-53115 Bonn, Germany
-##  - Department of Life Science Informatics and Data Science, B-IT, LIMES Program Unit Chemical Biology and Medicinal Chemistry, Rheinische Friedrich-Wilhelms-Universität, Friedrich-Hirzebruch-Allee 6, D-53115 Bonn, Germany
-##  - Department of Life Science Informatics and Data Science, B-IT, LIMES Program Unit Chemical Biology and Medicinal Chemistry, Rheinische Friedrich-Wilhelms-Universität, Friedrich-Hirzebruch-Allee 6, D-53115 Bonn, Germany
-## 
-## DOI 3 
-##  - Drug Theoretics and Cheminformatics Laboratory, Department of Pharmaceutical Technology, Jadavpur University, Kolkata 700 032, India
-##  - Drug Theoretics and Cheminformatics Laboratory, Department of Pharmaceutical Technology, Jadavpur University, Kolkata 700 032, India
-##  - Interdisciplinary Center for Nanotoxicity, Department of Chemistry, Physics and Atmospheric Sciences, Jackson State University, Jackson, Mississippi 39217, United States
-## 
-## DOI 4 
-##  - Department of Chemical and Biomolecular Engineering, The Ohio State University, Columbus, Ohio 43210, United States
-##  - Department of Chemical and Biomolecular Engineering, The Ohio State University, Columbus, Ohio 43210, United States
-##  - Department of Chemical and Biomolecular Engineering, The Ohio State University, Columbus, Ohio 43210, United States
-##  - Department of Chemical and Biomolecular Engineering, The Ohio State University, Columbus, Ohio 43210, United States
-## 
-## DOI 5 
-##  - Department of Pharmacoinformatics, National Institute of Pharmaceutical Educational and Research (NIPER), Chunilal Bhawan, 168, Manikata Main Road, 700054 Kolkata, India
-##  - Department of Coatings and Polymeric Materials, North Dakota State University, Fargo, North Dakota 58108-6050, United States
-##  - Drug Theoretics and Cheminformatics Laboratory, Division of Medicinal and Pharmaceutical Chemistry, Department of Pharmaceutical Technology, Jadavpur University, 700032 Kolkata, India
+##DOI 1 
+## - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India 
+## - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India 
+## - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India 
+## - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India 
+## - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India 
+## - Department of Pharmaceutics and Industrial Pharmacy, College of Pharmacy, Taif University, P.O. Box 11099, Taif 21944, Saudi Arabia 
+## - Department of Pharmaceutical Chemistry, College of Pharmacy, Jouf University, Sakaka, Al Jouf 72341, Saudi Arabia 
+## - Department of Pharmaceutical Chemistry and Analysis, Amrita School of Pharmacy, Amrita Vishwa Vidyapeetham, AIMS Health Sciences Campus, Kochi 682041, India 
+##
+##DOI 2 
+## - Department of Life Science Informatics and Data Science, B-IT, LIMES Program Unit Chemical Biology and Medicinal Chemistry, Rheinische Friedrich-Wilhelms-Universität, Friedrich-Hirzebruch-Allee 6, D-53115 Bonn, Germany, Data Science and AI, Imaging and Data Analytics, Clinical Pharmacology & Safety Sciences, R&D, AstraZeneca, SE-431 83 Gothenburg, Sweden 
+##Campus, CH-4002 Basel, Switzerland matics and Data Science, B-IT, LIMES Program Unit Chemical Biology and Medicinal Chemistry, Rheinische Friedrich-Wilhelms-Universität, Friedrich-Hirzebruch-Allee 6, D-53115 Bonn, Germany, Novartis Institutes for Biomedical Research, Novartis
+## - Department of Life Science Informatics and Data Science, B-IT, LIMES Program Unit Chemical Biology and Medicinal Chemistry, Rheinische Friedrich-Wilhelms-Universität, Friedrich-Hirzebruch-Allee 6, D-53115 Bonn, Germany 
+##
+##DOI 3 
+## - Jadavpur University , Kolkata, India, 700 032 
+## - Jadavpur University , Kolkata, India, 700 032 
+## - Jackson State University , Jackson, Mississippi, United States, 39217 
+##
+##DOI 4 
+## - Department of Chemical and Biomolecular Engineering, The Ohio State University, Columbus, Ohio 43210, United States 
+## - Department of Chemical and Biomolecular Engineering, The Ohio State University, Columbus, Ohio 43210, United States 
+## - Department of Chemical and Biomolecular Engineering, The Ohio State University, Columbus, Ohio 43210, United States 
+## - Department of Chemical and Biomolecular Engineering, The Ohio State University, Columbus, Ohio 43210, United States, The Ohio State University Sustainability Institute, 3018 Smith Lab, 174 W. 18th Avenue, Columbus, Ohio 43210, United States 
+##
+##DOI 5 
+## - National Institute of Pharmaceutical Educational and Research (NIPER) , Chunilal Bhawan, 168, Manikata Main Road , Kolkata, India, 700054 
+## - North Dakota State University , Fargo, North Dakota, United States, 58108-6050 
+## - Jadavpur University , Kolkata, India, 700032 
+
 ```
 
 ## 3. Retrieve Journal Information
@@ -369,16 +395,17 @@ doi_data$message$items$DOI
 ```
 
 ```
-##  [1] "10.1186/1471-2105-15-38"      "10.1186/1471-2105-15-s10-p35"
-##  [3] "10.1186/1471-2105-15-s10-p24" "10.1186/1471-2105-15-122"    
-##  [5] "10.1186/1471-2105-15-24"      "10.1186/s12859-014-0397-8"   
-##  [7] "10.1186/1471-2105-15-16"      "10.1186/s12859-014-0411-1"   
-##  [9] "10.1186/1471-2105-15-268"     "10.1186/1471-2105-15-119"    
-## [11] "10.1186/1471-2105-15-s6-s3"   "10.1186/s12859-014-0376-0"   
-## [13] "10.1186/1471-2105-15-310"     "10.1186/1471-2105-15-335"    
-## [15] "10.1186/1471-2105-15-192"     "10.1186/1471-2105-15-95"     
-## [17] "10.1186/1471-2105-15-s9-s12"  "10.1186/1471-2105-15-254"    
-## [19] "10.1186/1471-2105-15-152"     "10.1186/1471-2105-15-333"
+## [1]  "10.1186/1471-2105-15-s10-p35"     "10.1186/1471-2105-15-s3-a2"
+## [3]  "10.1186/1471-2105-15-s7-s12"      "10.1186/1471-2105-15-263"
+## [5]  "10.1186/1471-2105-15-s7-s11"      "10.1186/1471-2105-15-s11-s9"
+## [7]  "10.1186/1471-2105-15-278"         "10.1186/1471-2105-15-57"
+## [9]  "10.1186/1471-2105-15-s10-i1"      "10.1186/1471-2105-15-157"
+## [11] "10.1186/s12859-014-0407-x"        "10.1186/1471-2105-15-166"
+## [13] "10.1186/1471-2105-15-216"         "10.1186/1471-2105-15-s16-s8"
+## [15] "10.1186/1471-2105-15-113"         "10.1186/1471-2105-15-204"
+## [17] "10.1186/1471-2105-15-206"         "10.1186/1471-2105-15-219"
+## [19] "10.1186/1471-2105-15-320"         "10.1186/1471-2105-15-126"
+
 ```
 
 ### Increase Rows to Retrieve More Than 20 DOIs
@@ -402,7 +429,7 @@ length(doi_data$message$items$DOI)
 ```
 
 ```
-## [1] 619
+## [1] 618
 ```
 
 ### Paged Retrieval with Offsets
@@ -430,7 +457,7 @@ cat("Total results for 2014-2016:", num_results)
 ```
 
 ```
-## Total results for 2014-2016: 1772
+## Total results for 2014-2016: 1771
 ```
 
 
@@ -461,7 +488,7 @@ length(journal_dois)
 ```
 
 ```
-## [1] 1772
+## [1] 1771
 ```
 
 
@@ -471,10 +498,10 @@ print(journal_dois[1000:1010])
 ```
 
 ```
-##  [1] "10.1186/1471-2105-16-s1-s7"  "10.1186/s12859-015-0593-1"  
-##  [3] "10.1186/s12859-016-1133-3"   "10.1186/1471-2105-15-46"    
-##  [5] "10.1186/1471-2105-15-s6-s6"  "10.1186/1471-2105-16-s1-s7" 
-##  [7] "10.1186/s12859-015-0622-0"   "10.1186/s12859-016-1193-4"  
-##  [9] "10.1186/1471-2105-15-116"    "10.1186/s12859-016-1178-3"  
-## [11] "10.1186/1471-2105-15-s12-s9"
+[1]  "10.1186/1471-2105-16-s8-a3"    "10.1186/s12859-016-0880-5"
+[3]   "10.1186/1471-2105-15-s10-p14"  "10.1186/s12859-016-1404-z"
+[5]  "10.1186/s12859-014-0414-y"     "10.1186/s12859-016-0986-9"
+[7]  "10.1186/s12859-016-0978-9"     "10.1186/s12859-016-1074-x"
+[9]  "10.1186/1471-2105-15-s8-s4"    "10.1186/1471-2105-15-324"
+[11]  "10.1186/1471-2105-16-s12-s3"
 ```

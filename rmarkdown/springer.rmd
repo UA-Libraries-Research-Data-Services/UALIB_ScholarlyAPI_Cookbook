@@ -42,9 +42,11 @@ _**NOTE:**_ Check with your institution to determine your <a href="https://dev.s
 
 The following external libraries need to be installed into your environment to run the code examples in this tutorial:
 
-- <a href="https://github.com/r-lib/httr2" target="_blank">httr2</a>
-- <a href="https://github.com/gaborcsardi/dotenv" target="_blank">dotenv</a>
-- <a href="https://github.com/r-lib/xml2" target="_blank">xml2</a>
+- <a href="https://cran.r-project.org/web/packages/httr2/index.html" target="_blank">httr2</a>: Perform HTTP Requests and Process the Responses
+
+- <a href="https://cran.r-project.org/web/packages/dotenv/index.html" target="_blank">dotenv</a>: Load Environment Variables from '.env'
+
+- <a href="https://cran.r-project.org/web/packages/xml2/index.html" target="_blank">xml2</a>: Parse XML
 
 We import the libraries used in this tutorial below:
 

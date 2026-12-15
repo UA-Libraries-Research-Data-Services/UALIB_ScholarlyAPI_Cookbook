@@ -1,5 +1,6 @@
 ---
 title: "PubMed API in R"
+lang: en
 output:
   html_document:
     keep_md: TRUE
@@ -7,7 +8,7 @@ output:
 
 
 
-# PubMed API in Python
+# PubMed API in R
 
 by Michael T. Moen and Adam M. Nguyen
 
@@ -340,7 +341,7 @@ We can sort by publication type by adding `AND` into the search:
 - `AND` in the `term` parameter indicates that both conditions must be present
 - `[pt]` specifies that the filter type is publication type
 
-More filters can be found at <a href="https://pubmed.ncbi.nlm.nih.gov/help/" target="_blank">PubMed Help</a>.
+Additional search filters and information can be found in the <a href="https://pubmed.ncbi.nlm.nih.gov/help/" target="_blank">PubMed User Guide</a>.
 
 
 ``` r
@@ -452,7 +453,7 @@ hist(
 )
 ```
 
-![](_figures/pubmed/publication-histogram-1.png)<!-- -->
+![Bar graph of clinical trial publications on hydrogel drugs from 1980 to 2025.](_figures/pubmed/publication-histogram-1.png)<!-- -->
 
 ### Frequency of Publication for an Author Search
 
@@ -521,4 +522,4 @@ hist(
 )
 ```
 
-![](_figures/pubmed/reed-histogram-1.png)<!-- -->
+![Bar graph that represents the number of publications published by LK Reed between 1945 – 2026.](_figures/pubmed/reed-histogram-1.png)<!-- -->

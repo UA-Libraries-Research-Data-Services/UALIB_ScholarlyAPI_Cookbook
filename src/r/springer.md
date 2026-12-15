@@ -1,5 +1,6 @@
 ---
 title: "Springer Nature API in R"
+lang: en 
 output: 
   html_document:
     keep_md: true
@@ -9,7 +10,7 @@ output:
 
 by Nick Peinitz, Avery Fernandez and Vincent F. Scalfani
 
-<div class="rmd-btn-wrapper"> <a class="rmd-btn" href="https://github.com/UA-Libraries-Research-Data-Services/UALIB_ScholarlyAPI_Cookbook/blob/main/rmarkdown/springer.Rmd" target="\_blank" rel="noreferrer"> View RMarkdown File </a> </div>
+<div class="rmd-btn-wrapper"> <a class="rmd-btn" href="https://github.com/UA-Libraries-Research-Data-Services/UALIB_ScholarlyAPI_Cookbook/blob/main/rmarkdown/springer.rmd" target="\_blank" rel="noreferrer"> View RMarkdown File </a> </div>
 
 These recipe examples use the Springer Nature Open Access API to retrieve metadata and full-text content. The Springer Nature Open Access API includes about 1.5 million full-text records.
 
@@ -20,23 +21,16 @@ Please see the following resources for more information on API usage:
 - Documentation
 
   - <a href="https://dev.springernature.com/" target="\_blank">Springer Nature API</a>
-
   - <a href="https://dev.springernature.com/docs/api-endpoints/open-access/" target="\_blank">Springer Nature API Documentation</a>
-
   - <a href="https://dev.springernature.com/docs/quick-start/api-access/" target="\_blank">Springer Nature API Access Quick Start</a>
-
   - <a href="https://dev.springernature.com/docs/live-documentation/" target="\_blank">Springer API Playground</a>
 
 - Terms
 
   - <a href="https://www.springernature.com/gp/legal/general-terms-of-use/15067848" target="\_blank">Springer Nature General Terms of Use</a>
-
   - <a href="https://dev.springernature.com/terms-conditions" target="\_blank">Springer Nature API Terms and Conditions</a>
-
 - Data Reuse
-
   - <a href="https://www.springernature.com/gp/researchers/text-and-data-mining" target="\_blank">Springer Nature Text and Data Mining Policies</a>
-
   - <a href="https://dev.springernature.com/tdm-reservation-policy/" target="\_blank">Springer Nature TDM Reservation Policy</a>
 
 ***NOTE:*** Check with your institution to determine your <a href="https://dev.springernature.com/docs/rate-limit-details/rate-limits/" target="\_blank">API rate limit with Springer Nature</a>.
@@ -51,11 +45,11 @@ Please see the following resources for more information on API usage:
 
 The following external libraries need to be installed into your environment to run the code examples in this tutorial:
 
-- <a href="https://github.com/r-lib/httr2" target="\_blank">httr2</a>
+- <a href="https://cran.r-project.org/web/packages/httr2/index.html" target="_blank">httr2: Perform HTTP Requests and Process the Responses</a>
 
-- <a href="https://github.com/gaborcsardi/dotenv" target="\_blank">dotenv</a>
+- <a href="https://cran.r-project.org/web/packages/dotenv/index.html" target="_blank">dotenv: Load Environment Variables from '.env'</a>
 
-- <a href="https://github.com/r-lib/xml2" target="\_blank">xml2</a>
+- <a href="https://cran.r-project.org/web/packages/xml2/index.html" target="_blank">xml2: Parse XML</a>
 
 We import the libraries used in this tutorial below:
 
