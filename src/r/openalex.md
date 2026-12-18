@@ -494,7 +494,7 @@ ggplot(data_plot, aes(x = years, y = counts)) +
         title = "UA Articles per Publication Year"
     )
 ```
-![UA articles per publication year](_figures/openalex/UA_Articles_per_Publication_Year_Bar_Chart.png)
+![Bar chart representing the number of UA articles per publication year from 1970 to 2025.](_figures/openalex/UA_Articles_per_Publication_Year_Bar_Chart.png)
 
 ### Plot Open Access UA Publications
 
@@ -577,7 +577,7 @@ ggplot(data_plot, aes(x = factor(year))) +
   labs(x = "Publication Year", y = "Number of Articles", title = "Open Access UA Articles per Publication Year") + theme_minimal()
 
 ```
-![Open access UA articles per publication year](_figures/openalex/Open_Access_UA_Articles_per_Publication_Year_Bar_Chart.png)
+![Bar chart showing the annual percentage of UA articles published as open access and non-open access from 2008 to 2025.](_figures/openalex/Open_Access_UA_Articles_per_Publication_Year_Bar_Chart.png)
 
 ## 4. Searching for Authors
 

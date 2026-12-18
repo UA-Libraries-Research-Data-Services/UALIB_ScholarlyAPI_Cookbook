@@ -28,10 +28,7 @@ Please see the following resources for more information on API usage:
 
 - Documentation
     - <a href="https://onlinelibrary.wiley.com/library-info/resources/text-and-datamining" target="_blank">Wiley Text and Data Mining</a>
-- Terms
-    - <a href="https://onlinelibrary.wiley.com/library-info/resources/text-and-datamining#accordionHeader-3" target="_blank">Wiley Text and Data Mining Agreement</a>
-- Data Reuse
-    - <a href="https://onlinelibrary.wiley.com/library-info/resources/text-and-datamining#accordionHeader-3" target="_blank">Wiley TDM Data Reuse</a> (see sections 4 and 5 of Text and Data Mining Agreement)
+
 
 **_NOTE:_** Please see access details and rate limit requests for this API in the official documentation.
 

@@ -19,6 +19,8 @@ parts:
       sections:
       - file: python/sage
         title: "...in Python"
+      - file: r/sage
+        title: "...in R"
 
 
     # ScienceDirect
@@ -61,6 +63,8 @@ parts:
       sections:
       - file: python/crossref
         title: "...in Python"
+      - file: r/crossref
+        title: "...in R"
 
 
     # OpenAlex
