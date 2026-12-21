@@ -1,5 +1,5 @@
 ---
-title: "U.S. Bureau of Labor Statistics in R"
+title: "U.S. Bureau of Labor Statistics (BLS) API in R" 
 output: 
   html_document:
     keep_md: true
