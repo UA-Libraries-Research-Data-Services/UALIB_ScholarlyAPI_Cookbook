@@ -27,7 +27,7 @@ Please see the following resources for more information on API usage:
     - <a href="https://www.usaspending.gov/" target="_blank">USAspending Website</a>
     - <a href="https://api.usaspending.gov/" target="_blank">USAspending Documentation</a>
 - Terms
-    - <a href="https://github.com/fedspendingtransparency/usaspending-api?tab=CC0-1.0-1-ov-file" target="_blank">USAspending API License</a>: <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en" target="_blank">CC0 1.0 Univeral</a>
+    - <a href="https://github.com/fedspendingtransparency/usaspending-api?tab=CC0-1.0-1-ov-file" target="_blank">USAspending API License</a>: <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en" target="_blank">CC0 1.0 Universal</a>
 - Data Reuse
     - <a href="https://www.usaspending.gov/about#about-licensing" target="_blank">USAspending Data Reuse</a>
 

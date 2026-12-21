@@ -27,11 +27,10 @@ Please see the following resources for more information on API usage:
 - Documentation
     - <a href="https://www.ncbi.nlm.nih.gov/books/NBK25501/" target="_blank">Entrez Programming Utilities Help</a>
     - <a href="https://www.ncbi.nlm.nih.gov/home/develop/api/" target="_blank">NCBI API Documentation</a>
-- Terms
+- Terms and Data Reuse Policy
     - <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/" target="_blank">NCBI Terms of Use</a>
     - <a href="https://www.ncbi.nlm.nih.gov/books/NBK25497/" target="_blank">NCBI Entrez Programming Rate Limit</a>
-- Data Reuse
-    - <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/" target="_blank">NCBI Data Reuse Policy</a>
+
 
 **_NOTE:_** Please see access details and rate limit requests for this API in the official documentation.
 
@@ -54,7 +53,7 @@ library(httr)
 library(jsonlite)
 ```
 
-## 1. Retieve the Metadata of an Article by PubMed ID
+## 1. Retrieve the Metadata of an Article by PubMed ID
 
 The article we are requesting has a PubMed ID (`pmid`) of 27933103. The `retmode` parameter specifies the file format, which we specify as JSON in this example.
 

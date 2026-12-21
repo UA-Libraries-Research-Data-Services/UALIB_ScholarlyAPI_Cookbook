@@ -57,7 +57,7 @@ library(jsonlite)
 
 ### Import Access Token
 
-Authentication is not required to access the OSF API, but will increase your rate limit. You can sign up for one on the <a href="https://osf.io/settings/tokens/" target="\_blank">Open Science Framework </a> website.
+Authentication is not required to access the OSF API, but will increase your rate limit. You can generate a personal access token through your <a href="https://osf.io/settings/tokens/" target="_blank">OSF account settings</a>.
 
 We keep our API key in a `.env` file and use the `dotenv` library to access it. If you would like to use this method, create a file named `.env` in the same directory as this file and add the following line to it:
 

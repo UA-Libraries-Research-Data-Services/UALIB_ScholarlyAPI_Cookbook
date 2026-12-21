@@ -1,5 +1,5 @@
 ---
-title: "U.S. Bureau of Labor Statistics in R"
+title: "U.S. Bureau of Labor Statistics (BLS) API in R" 
 output: 
   html_document:
     keep_md: true
@@ -30,9 +30,8 @@ unemployment rates, wages, employment statistics, and other labor market
 data by specifying the data series and time period they want. The API
 returns the data in a structured format that can be easily analyzed.
 
-*All data retrieved from BLS.gov API. BLS.gov cannot vouch for the data
-or analyses derived from these data after the data have been retrieved
-from BLS.gov.*
+*All data retrieved from BLS.gov API. BLS cannot vouch for the data
+or analyses derived from these data after the data has been retrieved.*
 
 Please see the following resources for more information on API usage:
 
